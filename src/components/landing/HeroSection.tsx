@@ -174,7 +174,7 @@ export default function HeroSection() {
 
               {/* Book an Inspection */}
               <Link
-  href="/book-inspection"
+  href="/painting-estimator"
   className="
     group relative inline-flex items-center justify-center gap-2
     overflow-hidden rounded-md
