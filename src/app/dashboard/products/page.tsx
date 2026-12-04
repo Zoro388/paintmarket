@@ -1467,14 +1467,15 @@ const normalizeCategories = (
   value?: string | string[] | null
 ): string[] => {
   if (Array.isArray(value)) {
-    return [...new Set(
-      value
-        .filter((category): category is string =>
-          typeof category === "string"
-        )
-        .map((category) => category.trim())
-        .filter(Boolean)
-    )];
+    return value
+      .filter(
+        (category): category is string =>
+          typeof category === "string" && category.trim().length > 0
+      )
+      .filter(
+        (category, index, categories) =>
+          categories.indexOf(category) === index
+      );
   }
 
   if (typeof value === "string" && value.trim()) {
@@ -1483,7 +1484,6 @@ const normalizeCategories = (
 
   return [];
 };
-
 const inputCls =
   "w-full bg-brand-black border border-brand-border text-brand-white placeholder-brand-mid px-3 py-2 rounded-md text-sm focus:outline-none focus:border-brand-accent transition-colors";
 

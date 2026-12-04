@@ -1188,19 +1188,15 @@ interface PendingCartItem {
 | Supports both old products with a single category and new products
 | with multiple categories.
 */
+
 const normalizeCategories = (
   value?: string | string[] | null
 ): string[] => {
   if (Array.isArray(value)) {
-    return value
-      .filter(
-        (category): category is string =>
-          typeof category === "string" && category.trim().length > 0
-      )
-      .filter(
-        (category, index, categories) =>
-          categories.indexOf(category) === index
-      );
+    return value.filter(
+      (category): category is string =>
+        typeof category === "string" && category.trim().length > 0
+    );
   }
 
   return typeof value === "string" && value.trim()
