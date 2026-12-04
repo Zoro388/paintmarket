@@ -1881,139 +1881,81 @@ export default function ShopPage() {
             </div>
 
             <div className="p-6 overflow-y-auto space-y-5">
-              {/* Details grid */}
-              <div
-                className="grid grid-cols-2 gap-3 text-xs border p-3.5 rounded-xl"
-                style={{
-                  backgroundColor: COLORS.bg,
-                  borderColor: "rgba(197,154,70,0.2)",
-                }}
-              >
-                <div>
-                  <p
-                    className="mb-0.5 font-medium"
-                    style={{ color: COLORS.secondaryText }}
-                  >
-                    Categories
-                  </p>
-                  <p
-                    className="font-semibold"
-                    style={{ color: COLORS.primaryText }}
-                  >
-                    {normalizeCategories(
-                      activeInfoProduct.productCategory
-                    ).join(", ") || "Uncategorised"}
-                  </p>
-                </div>
+              
+{/* Details grid */}
+<div
+  className="grid grid-cols-2 gap-3 text-xs border p-3.5 rounded-xl"
+  style={{
+    backgroundColor: COLORS.bg,
+    borderColor: "rgba(197,154,70,0.2)",
+  }}
+>
+  <div>
+    <p
+      className="mb-0.5 font-medium"
+      style={{ color: COLORS.secondaryText }}
+    >
+      Categories
+    </p>
+    <p
+      className="font-semibold"
+      style={{ color: COLORS.primaryText }}
+    >
+      {normalizeCategories(
+        activeInfoProduct.productCategory
+      ).join(", ") || "Uncategorised"}
+    </p>
+  </div>
 
-                <div>
-                  <p
-                    className="mb-0.5 font-medium"
-                    style={{ color: COLORS.secondaryText }}
-                  >
-                    Coverage
-                  </p>
-                  <p
-                    className="font-semibold"
-                    style={{ color: COLORS.primaryText }}
-                  >
-                    {activeInfoProduct.coverageInformation || "N/A"}
-                  </p>
-                </div>
+  <div>
+    <p
+      className="mb-0.5 font-medium"
+      style={{ color: COLORS.secondaryText }}
+    >
+      Coverage
+    </p>
+    <p
+      className="font-semibold"
+      style={{ color: COLORS.primaryText }}
+    >
+      {activeInfoProduct.coverageInformation || "N/A"}
+    </p>
+  </div>
 
-                <div>
-                  <p
-                    className="mb-0.5 font-medium"
-                    style={{ color: COLORS.secondaryText }}
-                  >
-                    Available Colours
-                  </p>
-                  <p
-                    className="font-semibold"
-                    style={{ color: COLORS.primaryText }}
-                  >
-                    {activeInfoProduct.variants?.length ?? 0} variant
-                    {activeInfoProduct.variants?.length !== 1 ? "s" : ""}
-                  </p>
-                </div>
+  <div>
+    <p
+      className="mb-0.5 font-medium"
+      style={{ color: COLORS.secondaryText }}
+    >
+      Stock Availability
+    </p>
+    <p
+      className={`font-semibold ${
+        isProductOutOfStock(activeInfoProduct)
+          ? "text-red-600"
+          : "text-green-700"
+      }`}
+    >
+      {getStockLabel(activeInfoProduct)}
+    </p>
+  </div>
 
-                <div>
-                  <p
-                    className="mb-0.5 font-medium"
-                    style={{ color: COLORS.secondaryText }}
-                  >
-                    Stock Availability
-                  </p>
-                  <p
-                    className={`font-semibold ${
-                      isProductOutOfStock(activeInfoProduct)
-                        ? "text-red-600"
-                        : "text-green-700"
-                    }`}
-                  >
-                    {getStockLabel(activeInfoProduct)}
-                  </p>
-                </div>
+  <div>
+    <p
+      className="mb-0.5 font-medium"
+      style={{ color: COLORS.secondaryText }}
+    >
+      Fulfilment Type
+    </p>
+    <p
+      className="font-semibold"
+      style={{ color: COLORS.primaryText }}
+    >
+      {getFulfilmentLabel(activeInfoProduct)}
+    </p>
+  </div>
+</div>
 
-                <div>
-                  <p
-                    className="mb-0.5 font-medium"
-                    style={{ color: COLORS.secondaryText }}
-                  >
-                    Fulfilment Type
-                  </p>
-                  <p
-                    className="font-semibold"
-                    style={{ color: COLORS.primaryText }}
-                  >
-                    {getFulfilmentLabel(activeInfoProduct)}
-                  </p>
-                </div>
-              </div>
-
-              {/* Variants list */}
-              {activeInfoProduct.variants?.length > 0 && (
-                <div>
-                  <h4
-                    className="text-xs font-semibold uppercase tracking-wider mb-2"
-                    style={{ color: COLORS.primaryText }}
-                  >
-                    Colour Options
-                  </h4>
-
-                  <div className="flex flex-wrap gap-2">
-                    {activeInfoProduct.variants.map((v) => (
-                      <div
-                        key={v._id}
-                        className="flex items-center gap-2 border rounded-lg px-3 py-1.5 bg-white text-xs"
-                        style={{ borderColor: "rgba(197,154,70,0.2)" }}
-                      >
-                        {v.image?.url ? (
-                          <img
-                            src={v.image.url}
-                            alt={v.colourName}
-                            className="w-5 h-5 rounded-full object-cover flex-shrink-0 border"
-                            style={{ borderColor: "rgba(197,154,70,0.3)" }}
-                          />
-                        ) : (
-                          <div className="w-5 h-5 rounded-full bg-gray-200 flex-shrink-0" />
-                        )}
-
-                        <span style={{ color: COLORS.primaryText }}>
-                          {v.colourName}
-                        </span>
-
-                        <span
-                          className="font-mono opacity-60"
-                          style={{ color: COLORS.secondaryText }}
-                        >
-                          {v.colourCode}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
 
               {/* FAQ accordion */}
               {activeInfoProduct.questions &&
