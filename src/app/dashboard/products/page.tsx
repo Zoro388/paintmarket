@@ -1435,7 +1435,7 @@ interface Variant {
 interface Product {
   _id: string;
   productName: string;
-  productCategory: string;
+  productCategory: string | string[];
   productDescription: string;
   productImages: string[];
   price: number;
@@ -1461,6 +1461,28 @@ const CATS = [
   "Anti-Rust",
   "Floor Coating",
 ];
+
+// Supports both existing single-category products and new multi-category products.
+const normalizeCategories = (
+  value?: string | string[] | null
+): string[] => {
+  if (Array.isArray(value)) {
+    return [...new Set(
+      value
+        .filter((category): category is string =>
+          typeof category === "string"
+        )
+        .map((category) => category.trim())
+        .filter(Boolean)
+    )];
+  }
+
+  if (typeof value === "string" && value.trim()) {
+    return [value.trim()];
+  }
+
+  return [];
+};
 
 const inputCls =
   "w-full bg-brand-black border border-brand-border text-brand-white placeholder-brand-mid px-3 py-2 rounded-md text-sm focus:outline-none focus:border-brand-accent transition-colors";
@@ -1562,9 +1584,19 @@ function ProductFormModal({
     product?.productName ?? ""
   );
 
-  const [productCategory, setProductCategory] = useState(
-    product?.productCategory ?? ""
+  // A product can now belong to multiple categories.
+  // Existing products with a single category are also supported.
+  const [productCategory, setProductCategory] = useState<string[]>(
+    normalizeCategories(product?.productCategory)
   );
+
+  const toggleCategory = (category: string) => {
+    setProductCategory((prev) =>
+      prev.includes(category)
+        ? prev.filter((item) => item !== category)
+        : [...prev, category]
+    );
+  };
 
   const [productDescription, setProductDescription] = useState(
     product?.productDescription ?? ""
@@ -1702,7 +1734,10 @@ function ProductFormModal({
       const fd = new FormData();
 
       fd.append("productName", productName);
-      fd.append("productCategory", productCategory);
+
+      // Send all selected categories as a JSON array.
+      fd.append("productCategory", JSON.stringify(productCategory));
+
       fd.append("productDescription", productDescription);
       fd.append("price", price);
 
@@ -1787,8 +1822,8 @@ function ProductFormModal({
       return;
     }
 
-    if (!productCategory) {
-      toast.error("Please select a category");
+    if (productCategory.length === 0) {
+      toast.error("Please select at least one category");
       return;
     }
 
@@ -1862,21 +1897,55 @@ function ProductFormModal({
               />
             </div>
 
-            <div className="flex flex-col gap-1.5">
+            {/* Multiple Categories */}
+            <div className="flex flex-col gap-2 sm:col-span-2">
               <label className="text-brand-lt-gray text-xs font-medium">
-                Category *
+                Product Categories *
               </label>
 
-              <select
-                value={productCategory}
-                onChange={(e) => setProductCategory(e.target.value)}
-                className={inputCls}
-              >
-                <option value="">Select category</option>
-                {CATS.map((c) => (
-                  <option key={c}>{c}</option>
-                ))}
-              </select>
+              <p className="text-brand-mid text-xs">
+                Select all categories that apply to this product.
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-brand-surface border border-brand-border rounded-lg p-3">
+                {CATS.map((category) => {
+                  const checked = productCategory.includes(category);
+
+                  return (
+                    <label
+                      key={category}
+                      className={`flex items-center gap-3 p-2.5 rounded-md border cursor-pointer transition-colors ${
+                        checked
+                          ? "border-brand-accent/60 bg-brand-accent/10"
+                          : "border-brand-border hover:border-brand-accent/40"
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleCategory(category)}
+                        className="w-4 h-4 accent-green-500 cursor-pointer"
+                      />
+
+                      <span
+                        className={`text-sm ${
+                          checked
+                            ? "text-brand-white font-medium"
+                            : "text-brand-mid"
+                        }`}
+                      >
+                        {category}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+
+              <p className="text-brand-subtle text-xs">
+                {productCategory.length > 0
+                  ? `Selected: ${productCategory.join(", ")}`
+                  : "No category selected yet."}
+              </p>
             </div>
 
             <div className="flex flex-col gap-1.5">
@@ -1910,7 +1979,8 @@ function ProductFormModal({
                   type="checkbox"
                   checked={discountEnabled}
                   onChange={(e) => setDiscountEnabled(e.target.checked)}
-                  className="w-5 h-5 accent-green-500 cursor-pointer"                 />
+                  className="w-5 h-5 accent-green-500 cursor-pointer"
+                />
               </div>
 
               {discountEnabled && (
@@ -2429,7 +2499,8 @@ function VariantManagerModal({
               </p>
             ) : (
               product.variants.map((v) => (
-                <div                  key={v._id}
+                <div
+                  key={v._id}
                   className="flex items-center gap-3 bg-brand-surface border border-brand-border rounded-lg p-3"
                 >
                   {v.image?.url ? (
@@ -2609,10 +2680,15 @@ export default function ProductsPage() {
 
   const list = data ?? [];
 
+  // Build the filter list from every category assigned to every product.
   const cats = [
     "all",
     ...Array.from(
-      new Set(list.map((p) => p.productCategory))
+      new Set(
+        list.flatMap((p) =>
+          normalizeCategories(p.productCategory)
+        )
+      )
     ),
   ];
 
@@ -2620,7 +2696,7 @@ export default function ProductsPage() {
     .filter(
       (p) =>
         catFilter === "all" ||
-        p.productCategory === catFilter
+        normalizeCategories(p.productCategory).includes(catFilter)
     )
     .filter(
       (p) =>
@@ -2725,7 +2801,8 @@ export default function ProductsPage() {
                 </h3>
 
                 <p className="text-brand-mid text-xs mt-0.5">
-                  {p.productCategory}
+                  {normalizeCategories(p.productCategory).join(", ") ||
+                    "Uncategorised"}
                 </p>
               </div>
 

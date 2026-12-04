@@ -1159,7 +1159,7 @@ interface Variant {
 interface Product {
   _id: string;
   productName: string;
-  productCategory: string;
+  productCategory: string | string[];
   productDescription: string;
   price: number;
   discountEnabled?: boolean;
@@ -1180,6 +1180,29 @@ interface PendingCartItem {
   quantity: number;
   selectedColour: string;
 }
+
+/*
+|--------------------------------------------------------------------------
+| PRODUCT CATEGORY HELPERS
+|--------------------------------------------------------------------------
+| Supports both old products with a single category and new products
+| with multiple categories.
+*/
+
+const normalizeCategories = (
+  value?: string | string[] | null
+): string[] => {
+  if (Array.isArray(value)) {
+    return value.filter(
+      (category): category is string =>
+        typeof category === "string" && category.trim().length > 0
+    );
+  }
+
+  return typeof value === "string" && value.trim()
+    ? [value.trim()]
+    : [];
+};
 
 const getStockLabel = (product: Product) =>
   product.stockAvailability === "out_of_stock"
@@ -1279,8 +1302,20 @@ export default function ShopPage() {
     },
   });
 
+  /*
+  |--------------------------------------------------------------------------
+  | MULTIPLE CATEGORY FILTERING
+  |--------------------------------------------------------------------------
+  */
+
   const category = data
-    ? Array.from(new Set(data.map((p) => p.productCategory))).filter(Boolean)
+    ? Array.from(
+        new Set(
+          data.flatMap((product) =>
+            normalizeCategories(product.productCategory)
+          )
+        )
+      )
     : [];
 
   const CATS = ["All", ...category];
@@ -1288,7 +1323,11 @@ export default function ShopPage() {
   const list = (data || []).filter((p) => p.status === "active");
 
   const filtered = list
-    .filter((p) => cat === "All" || p.productCategory === cat)
+    .filter(
+      (p) =>
+        cat === "All" ||
+        normalizeCategories(p.productCategory).includes(cat)
+    )
     .filter(
       (p) =>
         !search ||
@@ -1607,7 +1646,8 @@ export default function ShopPage() {
                         )}
 
                         <span className="absolute top-2 right-2 bg-black/50 text-white text-[8px] sm:text-[9px] font-bold px-2 py-0.5 rounded-full backdrop-blur-sm z-20 max-w-[75%] truncate">
-                          {p.productCategory}
+                          {normalizeCategories(p.productCategory).join(", ") ||
+                            "Uncategorised"}
                         </span>
 
                         {outOfStock && (
@@ -1854,13 +1894,15 @@ export default function ShopPage() {
                     className="mb-0.5 font-medium"
                     style={{ color: COLORS.secondaryText }}
                   >
-                    Category
+                    Categories
                   </p>
                   <p
                     className="font-semibold"
                     style={{ color: COLORS.primaryText }}
                   >
-                    {activeInfoProduct.productCategory}
+                    {normalizeCategories(
+                      activeInfoProduct.productCategory
+                    ).join(", ") || "Uncategorised"}
                   </p>
                 </div>
 
