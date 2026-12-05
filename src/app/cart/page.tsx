@@ -1,4 +1,3 @@
-
 // "use client";
 
 // import { useState, useEffect } from "react";
@@ -50,6 +49,9 @@
 //   productCategory: string;
 //   productDescription: string;
 //   price: number;
+//   discountEnabled?: boolean;
+//   discountPercentage?: number;
+//   discountedPrice?: number | null;
 //   stockQuantity: number;
 //   coverageInformation: string;
 //   productFeatures: string[];
@@ -131,31 +133,77 @@
 //     }
 //   }, [fetchedItems]);
 
-//   // Identify tool items
+//   // Identify tool items.
 //   const isToolItem = (item: CartItem) =>
 //     item.itemType === "tool" || !!item.tool;
 
-//   // Get item ID
+//   // Get item ID.
 //   const getItemId = (item: CartItem) =>
 //     isToolItem(item)
 //       ? item.tool?._id || ""
 //       : item.product?._id || "";
 
-//   // Get item name
+//   // Get item name.
 //   const getItemName = (item: CartItem) =>
 //     isToolItem(item)
 //       ? item.tool?.name || "Tool"
 //       : item.product?.productName || "Paint Product";
 
-//   // Get item price
-//   const getItemPrice = (item: CartItem) =>
+//   // Check whether a product has a valid active discount.
+//   const getDiscountPercentage = (item: CartItem): number => {
+//     if (isToolItem(item) || !item.product) return 0;
+
+//     const product = item.product;
+//     const percentage = Number(product.discountPercentage);
+
+//     if (
+//       product.discountEnabled !== true ||
+//       !Number.isFinite(percentage) ||
+//       percentage <= 0 ||
+//       percentage > 100
+//     ) {
+//       return 0;
+//     }
+
+//     return percentage;
+//   };
+
+//   // Get the original item price.
+//   const getOriginalItemPrice = (item: CartItem) =>
 //     Number(
 //       isToolItem(item)
 //         ? item.tool?.price || 0
 //         : item.product?.price || 0
 //     );
 
-//   // Get item image
+//   // Get the actual price after discount, when applicable.
+//   const getItemPrice = (item: CartItem) => {
+//     const originalPrice = getOriginalItemPrice(item);
+//     const discountPercentage = getDiscountPercentage(item);
+
+//     if (!discountPercentage) return originalPrice;
+
+//     const backendDiscountedPrice = Number(
+//       item.product?.discountedPrice
+//     );
+
+//     if (
+//       item.product?.discountedPrice !== null &&
+//       item.product?.discountedPrice !== undefined &&
+//       Number.isFinite(backendDiscountedPrice) &&
+//       backendDiscountedPrice >= 0
+//     ) {
+//       return backendDiscountedPrice;
+//     }
+
+//     return Math.round(
+//       (originalPrice * (1 - discountPercentage / 100) +
+//         Number.EPSILON) *
+//         100
+//     ) / 100;
+//   };
+
+//   // Get item image.
 //   const getItemImage = (item: CartItem) => {
 //     if (isToolItem(item)) {
 //       return item.tool?.images?.[0] || "";
@@ -172,7 +220,7 @@
 //     );
 //   };
 
-//   // Get selected paint variant
+//   // Get selected paint variant.
 //   const getSelectedVariant = (
 //     item: CartItem
 //   ): Variant | undefined => {
@@ -183,7 +231,7 @@
 //     );
 //   };
 
-//   // Update quantity
+//   // Update quantity.
 //   const updateQtyMutation = useMutation({
 //     mutationFn: ({
 //       itemId,
@@ -226,7 +274,7 @@
 //     },
 //   });
 
-//   // Remove item from cart
+//   // Remove item from cart.
 //   const removeMutation = useMutation({
 //     mutationFn: ({
 //       itemId,
@@ -297,34 +345,34 @@
 //     });
 //   };
 
-//   // Subtotal includes both paint products and tools
+//   // Subtotal uses discounted prices where applicable.
 //   const subtotal = cart.reduce(
 //     (acc, item) =>
 //       acc + getItemPrice(item) * item.quantity,
 //     0
 //   );
 
-//   // Count paint buckets only
+//   // Count paint buckets only.
 //   const totalBuckets = cart.reduce(
 //     (acc, item) =>
 //       acc + (isToolItem(item) ? 0 : item.quantity),
 //     0
 //   );
 
-//   // Count tools
+//   // Count tools.
 //   const totalTools = cart.reduce(
 //     (acc, item) =>
 //       acc + (isToolItem(item) ? item.quantity : 0),
 //     0
 //   );
 
-//   // Abuja free delivery for 50 or more paint buckets
+//   // Abuja free delivery for 50 or more paint buckets.
 //   const isAbuja = delivery.state === ABUJA_STATE;
 
 //   const qualifiesForFreeDelivery =
 //     isAbuja && totalBuckets >= FREE_DELIVERY_MINIMUM;
 
-//   // Tools do not attract per-bucket delivery fees
+//   // Tools do not attract per-bucket delivery fees.
 //   const deliveryFee = qualifiesForFreeDelivery
 //     ? 0
 //     : totalBuckets * DELIVERY_FEE_PER_BUCKET;
@@ -485,6 +533,8 @@
 
 //                       const itemName = getItemName(item);
 //                       const itemPrice = getItemPrice(item);
+//                       const originalPrice = getOriginalItemPrice(item);
+//                       const discountPercentage = getDiscountPercentage(item);
 //                       const itemImage = getItemImage(item);
 
 //                       const selectedVariant =
@@ -638,9 +688,23 @@
 //                                   Unit Price
 //                                 </p>
 
-//                                 <p className="text-white font-medium">
-//                                   {formatCurrency(itemPrice)}
-//                                 </p>
+//                                 <div className="flex flex-wrap items-center gap-2 mt-1">
+//                                   {discountPercentage > 0 && (
+//                                     <span className="text-brand-mid text-xs line-through">
+//                                       {formatCurrency(originalPrice)}
+//                                     </span>
+//                                   )}
+
+//                                   <p className="text-white font-medium">
+//                                     {formatCurrency(itemPrice)}
+//                                   </p>
+
+//                                   {discountPercentage > 0 && (
+//                                     <span className="inline-flex items-center rounded-full bg-green-500/15 border border-green-500/30 px-2 py-0.5 text-[10px] font-bold text-green-400">
+//                                       {discountPercentage}% OFF
+//                                     </span>
+//                                   )}
+//                                 </div>
 //                               </div>
 
 //                               <div className="text-right">
@@ -849,6 +913,8 @@
 //                       const toolItem = isToolItem(item);
 //                       const itemName = getItemName(item);
 //                       const itemPrice = getItemPrice(item);
+//                       const originalPrice = getOriginalItemPrice(item);
+//                       const discountPercentage = getDiscountPercentage(item);
 //                       const itemImage = getItemImage(item);
 //                       const selectedVariant =
 //                         getSelectedVariant(item);
@@ -892,14 +958,30 @@
 //                               <p className="text-brand-subtle text-[11px]">
 //                                 Qty: {item.quantity}
 //                               </p>
+
+//                               {discountPercentage > 0 && (
+//                                 <span className="inline-flex mt-1 rounded-full bg-green-500/15 border border-green-500/30 px-2 py-0.5 text-[10px] font-bold text-green-400">
+//                                   {discountPercentage}% OFF
+//                                 </span>
+//                               )}
 //                             </div>
 //                           </div>
 
-//                           <span className="text-brand-accent font-semibold flex-shrink-0">
-//                             {formatCurrency(
-//                               itemPrice * item.quantity
+//                           <div className="text-right flex-shrink-0">
+//                             {discountPercentage > 0 && (
+//                               <p className="text-brand-mid text-xs line-through">
+//                                 {formatCurrency(
+//                                   originalPrice * item.quantity
+//                                 )}
+//                               </p>
 //                             )}
-//                           </span>
+
+//                             <span className="text-brand-accent font-semibold">
+//                               {formatCurrency(
+//                                 itemPrice * item.quantity
+//                               )}
+//                             </span>
+//                           </div>
 //                         </div>
 //                       );
 //                     })}
@@ -1113,7 +1195,7 @@
 //         </div>
 //       </section>
 
-//       {/* Flutterwave Modal */}
+//       {/* Payment Modal */}
 //       {showPayModal && (
 //         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
 //           <Modal
@@ -1140,11 +1222,13 @@
 
 
 
+// NEW WITH RECOM
 
 
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import {
   useMutation,
   useQuery,
@@ -1156,6 +1240,7 @@ import {
   apiUpdateCartItem,
   apiGetCart,
   apiRemoveFromCart,
+  apiAddToCart,
 } from "@/lib/userApi";
 
 import { formatCurrency } from "@/lib/utils";
@@ -1236,13 +1321,48 @@ const DELIVERY_FEE_PER_BUCKET = 5500;
 const FREE_DELIVERY_MINIMUM = 50;
 const ABUJA_STATE = "FCT - Abuja";
 
+/*
+|--------------------------------------------------------------------------
+| FORTISHIELD WAX POLISH PRODUCT DETAILS
+|--------------------------------------------------------------------------
+*/
+
+const WAX_POLISH_PRODUCT_ID = "6a7c6d0e7d4c96152db55d6d";
+const WAX_POLISH_VARIANT_ID = "6b12708d0a4ac6d47508e672";
+
+const WAX_POLISH_PRODUCT_IMAGE = "/images/wax%20bucket.png";
+const WAX_POLISH_BEFORE_IMAGE = "/images/wax-polish-before.png";
+const WAX_POLISH_AFTER_IMAGE = "/images/wax-polish-after.png";
+
 const inputCls =
   "w-full bg-brand-raised border border-brand-border text-white placeholder-brand-subtle px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-brand-accent/60 transition-all";
 
 export default function CartPage() {
+  const router = useRouter();
+
   const [step, setStep] = useState(0);
   const [showPayModal, setShowPayModal] = useState(false);
   const [notes, setNotes] = useState("");
+
+  // Controls the enlarged Wax Polish advert image.
+  const [zoomedImage, setZoomedImage] = useState<string | null>(null);
+
+  // Close enlarged image when Escape is pressed.
+  useEffect(() => {
+    if (!zoomedImage) return;
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setZoomedImage(null);
+      }
+    };
+
+    window.addEventListener("keydown", handleEscape);
+
+    return () => {
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, [zoomedImage]);
 
   const [delivery, setDelivery] = useState({
     fullName: "",
@@ -1373,6 +1493,112 @@ export default function CartPage() {
     return item.product?.variants?.find(
       (v) => v._id === item.selectedColour
     );
+  };
+
+  
+  /*
+  |--------------------------------------------------------------------------
+  | WAX POLISH PROMOTION
+  |--------------------------------------------------------------------------
+  | Each qualifying paint product is calculated separately.
+  |
+  | 1–28 Gravitex buckets = 1 Wax Polish
+  | 29–56 Gravitex buckets = 2 Wax Polish
+  | 57–84 Gravitex buckets = 3 Wax Polish
+  |
+  | 1–28 Trowel Paint buckets = 1 Wax Polish
+  | 29–56 Trowel Paint buckets = 2 Wax Polish
+  | 57–84 Trowel Paint buckets = 3 Wax Polish
+  |
+  | Recommended quantities are added together.
+  |--------------------------------------------------------------------------
+  */
+
+  const gravitexBuckets = cart.reduce((total, item) => {
+    if (isToolItem(item)) return total;
+
+    const name = getItemName(item).toLowerCase();
+
+    return name.includes("gravitex")
+      ? total + item.quantity
+      : total;
+  }, 0);
+
+  const trowelPaintBuckets = cart.reduce((total, item) => {
+    if (isToolItem(item)) return total;
+
+    const name = getItemName(item).toLowerCase();
+
+    return name.includes("trowel paint")
+      ? total + item.quantity
+      : total;
+  }, 0);
+
+  const recommendedWaxPolishQuantity =
+    Math.ceil(gravitexBuckets / 28) +
+    Math.ceil(trowelPaintBuckets / 28);
+
+  const existingWaxPolishQuantity = cart.reduce(
+    (total, item) => {
+      if (isToolItem(item)) return total;
+
+      return getItemName(item)
+        .toLowerCase()
+        .includes("wax polish")
+        ? total + item.quantity
+        : total;
+    },
+    0
+  );
+
+  const waxPolishQuantityToAdd = Math.max(
+    0,
+    recommendedWaxPolishQuantity -
+      existingWaxPolishQuantity
+  );
+
+  // Add the exact Wax Polish product when the customer clicks.
+  const waxPolishMutation = useMutation({
+    mutationFn: (payload: {
+      productId: string;
+      quantity: number;
+      selectedColour: string;
+    }) => apiAddToCart(payload),
+
+    onSuccess: async () => {
+      await qc.invalidateQueries({
+        queryKey: ["cart-product"],
+      });
+
+      toast.success(
+        "Wax Polish added to your cart! Continue shopping."
+      );
+
+      router.push("/shop");
+    },
+
+    onError: (err: any) => {
+      toast.error(
+        err?.response?.data?.message ||
+          err?.message ||
+          "Unable to add Wax Polish to your cart."
+      );
+    },
+  });
+
+  const handleAddWaxPolish = () => {
+    if (waxPolishQuantityToAdd <= 0) {
+      toast.error(
+        "You already have the recommended Wax Polish quantity."
+      );
+      return;
+    }
+
+    waxPolishMutation.mutate({
+      productId: WAX_POLISH_PRODUCT_ID,
+      quantity: waxPolishQuantityToAdd,
+      selectedColour: WAX_POLISH_VARIANT_ID,
+    });
   };
 
   // Update quantity.
@@ -1867,6 +2093,133 @@ export default function CartPage() {
                         </div>
                       );
                     })}
+
+                    {/* WAX POLISH ADVERT */}
+                    {recommendedWaxPolishQuantity > 0 &&
+                      waxPolishQuantityToAdd > 0 && (
+                        <div className="mt-5 overflow-hidden rounded-2xl border border-brand-accent/30 bg-brand-raised">
+                          <div className="p-5 sm:p-6">
+                            <p className="text-brand-accent text-xs font-bold uppercase tracking-[0.18em] mb-2">
+                              Recommended for your project
+                            </p>
+
+                            <h3 className="text-white text-xl sm:text-2xl font-bold mb-2">
+                              Give Your Paintwork a Better Finish with Wax Polish
+                            </h3>
+
+                            <p className="text-brand-mid text-sm leading-relaxed mb-5">
+                              Complete your painting project with Fortishield
+                              Wax Polish. It helps give your Gravitex and
+                              Marble Trowel Paint a richer, glossy finish
+                              while adding an extra layer of protection.
+                            </p>
+
+                            {/* MAIN WAX POLISH PRODUCT IMAGE */}
+                            <div className="mb-4">
+                              <div className="overflow-hidden rounded-xl border border-brand-border bg-brand-card">
+                                <img
+                                  src={WAX_POLISH_PRODUCT_IMAGE}
+                                  alt="Fortishield Wax Polish product bucket"
+                                  onClick={() =>
+                                    setZoomedImage(
+                                      WAX_POLISH_PRODUCT_IMAGE
+                                    )
+                                  }
+                                  className="w-full h-56 sm:h-72 object-contain cursor-zoom-in hover:opacity-90 transition"
+                                />
+                              </div>
+
+                              <p className="text-center text-brand-mid text-xs font-semibold mt-2">
+                                FORTISHIELD WAX POLISH
+                              </p>
+                            </div>
+
+                            {/* BEFORE AND AFTER IMAGES */}
+                            <div className="grid grid-cols-2 gap-3 mb-5">
+                              <div>
+                                <div className="overflow-hidden rounded-xl border border-brand-border bg-brand-card">
+                                  <img
+                                    src={WAX_POLISH_BEFORE_IMAGE}
+                                    alt="Surface before Wax Polish"
+                                    onClick={() =>
+                                      setZoomedImage(
+                                        WAX_POLISH_BEFORE_IMAGE
+                                      )
+                                    }
+                                    className="w-full h-36 sm:h-48 object-cover cursor-zoom-in hover:opacity-90 transition"
+                                  />
+                                </div>
+
+                                <p className="text-center text-brand-mid text-xs font-semibold mt-2">
+                                  BEFORE
+                                </p>
+                              </div>
+
+                              <div>
+                                <div className="overflow-hidden rounded-xl border border-brand-border bg-brand-card">
+                                  <img
+                                    src={WAX_POLISH_AFTER_IMAGE}
+                                    alt="Surface after Wax Polish"
+                                    onClick={() =>
+                                      setZoomedImage(
+                                        WAX_POLISH_AFTER_IMAGE
+                                      )
+                                    }
+                                    className="w-full h-36 sm:h-48 object-cover cursor-zoom-in hover:opacity-90 transition"
+                                  />
+                                </div>
+
+                                <p className="text-center text-brand-accent text-xs font-semibold mt-2">
+                                  AFTER
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                              <div>
+                                <p className="text-white font-semibold">
+                                  Recommended quantity:{" "}
+                                  {recommendedWaxPolishQuantity} Wax Polish
+                                </p>
+
+                                {existingWaxPolishQuantity > 0 && (
+                                  <p className="text-brand-mid text-xs mt-1">
+                                    Already in your cart:{" "}
+                                    {existingWaxPolishQuantity}
+                                  </p>
+                                )}
+
+                                <p className="text-brand-mid text-xs mt-1">
+                                  Additional quantity to add:{" "}
+                                  {waxPolishQuantityToAdd}
+                                </p>
+                              </div>
+
+                              <button
+                                type="button"
+                                onClick={handleAddWaxPolish}
+                                disabled={waxPolishMutation.isPending}
+                                className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-accent px-5 py-3 text-sm font-bold text-brand-black transition-all hover:bg-brand-accent-lt disabled:cursor-not-allowed disabled:opacity-50"
+                              >
+                                {waxPolishMutation.isPending ? (
+                                  <>
+                                    <Loader
+                                      size={16}
+                                      className="animate-spin"
+                                    />
+                                    Please wait...
+                                  </>
+                                ) : (
+                                  <>
+                                    I'm Interested – Add Wax Polish
+                                    <ArrowRight size={16} />
+                                  </>
+                                )}
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      )}
                   </div>
                 )}
               </div>
@@ -2355,6 +2708,39 @@ export default function CartPage() {
             cartItems={cart}
             onClose={() => setShowPayModal(false)}
           />
+        </div>
+      )}
+
+      {/* ZOOMED WAX POLISH IMAGE POPUP */}
+      {zoomedImage && (
+        <div
+          className="fixed inset-0 z-[100] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setZoomedImage(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Enlarged Wax Polish advert image"
+        >
+          {/* Close Button */}
+          <button
+            type="button"
+            onClick={() => setZoomedImage(null)}
+            className="absolute top-5 right-5 z-[101] w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white text-3xl flex items-center justify-center transition-colors"
+            aria-label="Close enlarged image"
+          >
+            &times;
+          </button>
+
+          {/* Enlarged Image */}
+          <img
+            src={zoomedImage}
+            alt="Enlarged Wax Polish advert"
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-full max-h-[90vh] object-contain rounded-xl shadow-2xl cursor-zoom-out"
+          />
+
+          <p className="absolute bottom-5 left-0 right-0 text-center text-white/70 text-xs">
+            Click outside the image or press Escape to close
+          </p>
         </div>
       )}
 
