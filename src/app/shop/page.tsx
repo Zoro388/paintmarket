@@ -1204,7 +1204,6 @@
 
 // NEW UPDATE
 
-
 "use client";
 
 import { useState } from "react";
@@ -1379,6 +1378,9 @@ export default function ShopPage() {
 
   // Authentication popup
   const [showAuthModal, setShowAuthModal] = useState(false);
+
+  // Floating WhatsApp contact panel
+  const [showWhatsAppPanel, setShowWhatsAppPanel] = useState(false);
 
   // Preserve the selected product, colour and quantity during authentication
   const [pendingCartItem, setPendingCartItem] =
@@ -1562,8 +1564,50 @@ export default function ShopPage() {
           animation: paintdomain-discount-pulse 1.8s ease-in-out infinite;
         }
 
+        @keyframes paintdomain-whatsapp-pulse {
+          0%, 100% {
+            transform: scale(1);
+          }
+          50% {
+            transform: scale(1.07);
+          }
+        }
+
+        @keyframes paintdomain-whatsapp-glow {
+          0%, 100% {
+            box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.35),
+              0 8px 24px rgba(0, 0, 0, 0.18);
+          }
+          50% {
+            box-shadow: 0 0 0 10px rgba(37, 211, 102, 0),
+              0 8px 30px rgba(37, 211, 102, 0.42);
+          }
+        }
+
+        @keyframes paintdomain-whatsapp-panel-enter {
+          from {
+            opacity: 0;
+            transform: translateY(10px) scale(0.97);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+          }
+        }
+
+        .paintdomain-whatsapp-button {
+          animation: paintdomain-whatsapp-pulse 2.2s ease-in-out infinite,
+            paintdomain-whatsapp-glow 2.2s ease-in-out infinite;
+        }
+
+        .paintdomain-whatsapp-panel {
+          animation: paintdomain-whatsapp-panel-enter 220ms ease-out both;
+        }
+
         @media (prefers-reduced-motion: reduce) {
-          .paintdomain-discount-badge {
+          .paintdomain-discount-badge,
+          .paintdomain-whatsapp-button,
+          .paintdomain-whatsapp-panel {
             animation: none;
           }
         }
@@ -1904,9 +1948,7 @@ export default function ShopPage() {
             </>
           )}
         </div>
-      </section>
-
-      {/* Lightbox */}
+      </section>      {/* Lightbox */}
       {selectedImage && (
         <div
           onClick={() => setSelectedImage(null)}
@@ -1975,81 +2017,80 @@ export default function ShopPage() {
             </div>
 
             <div className="p-6 overflow-y-auto space-y-5">
-              
-{/* Details grid */}
-<div
-  className="grid grid-cols-2 gap-3 text-xs border p-3.5 rounded-xl"
-  style={{
-    backgroundColor: COLORS.bg,
-    borderColor: "rgba(197,154,70,0.2)",
-  }}
->
-  <div>
-    <p
-      className="mb-0.5 font-medium"
-      style={{ color: COLORS.secondaryText }}
-    >
-      Categories
-    </p>
-    <p
-      className="font-semibold"
-      style={{ color: COLORS.primaryText }}
-    >
-      {normalizeCategories(
-        activeInfoProduct.productCategory
-      ).join(", ") || "Uncategorised"}
-    </p>
-  </div>
 
-  <div>
-    <p
-      className="mb-0.5 font-medium"
-      style={{ color: COLORS.secondaryText }}
-    >
-      Coverage
-    </p>
-    <p
-      className="font-semibold"
-      style={{ color: COLORS.primaryText }}
-    >
-      {activeInfoProduct.coverageInformation || "N/A"}
-    </p>
-  </div>
+              {/* Details grid */}
+              <div
+                className="grid grid-cols-2 gap-3 text-xs border p-3.5 rounded-xl"
+                style={{
+                  backgroundColor: COLORS.bg,
+                  borderColor: "rgba(197,154,70,0.2)",
+                }}
+              >
+                <div>
+                  <p
+                    className="mb-0.5 font-medium"
+                    style={{ color: COLORS.secondaryText }}
+                  >
+                    Categories
+                  </p>
+                  <p
+                    className="font-semibold"
+                    style={{ color: COLORS.primaryText }}
+                  >
+                    {normalizeCategories(
+                      activeInfoProduct.productCategory
+                    ).join(", ") || "Uncategorised"}
+                  </p>
+                </div>
 
-  <div>
-    <p
-      className="mb-0.5 font-medium"
-      style={{ color: COLORS.secondaryText }}
-    >
-      Stock Availability
-    </p>
-    <p
-      className={`font-semibold ${
-        isProductOutOfStock(activeInfoProduct)
-          ? "text-red-600"
-          : "text-green-700"
-      }`}
-    >
-      {getStockLabel(activeInfoProduct)}
-    </p>
-  </div>
+                <div>
+                  <p
+                    className="mb-0.5 font-medium"
+                    style={{ color: COLORS.secondaryText }}
+                  >
+                    Coverage
+                  </p>
+                  <p
+                    className="font-semibold"
+                    style={{ color: COLORS.primaryText }}
+                  >
+                    {activeInfoProduct.coverageInformation || "N/A"}
+                  </p>
+                </div>
 
-  <div>
-    <p
-      className="mb-0.5 font-medium"
-      style={{ color: COLORS.secondaryText }}
-    >
-      Fulfilment Type
-    </p>
-    <p
-      className="font-semibold"
-      style={{ color: COLORS.primaryText }}
-    >
-      {getFulfilmentLabel(activeInfoProduct)}
-    </p>
-  </div>
-</div>
+                <div>
+                  <p
+                    className="mb-0.5 font-medium"
+                    style={{ color: COLORS.secondaryText }}
+                  >
+                    Stock Availability
+                  </p>
+                  <p
+                    className={`font-semibold ${
+                      isProductOutOfStock(activeInfoProduct)
+                        ? "text-red-600"
+                        : "text-green-700"
+                    }`}
+                  >
+                    {getStockLabel(activeInfoProduct)}
+                  </p>
+                </div>
 
+                <div>
+                  <p
+                    className="mb-0.5 font-medium"
+                    style={{ color: COLORS.secondaryText }}
+                  >
+                    Fulfilment Type
+                  </p>
+                  <p
+                    className="font-semibold"
+                    style={{ color: COLORS.primaryText }}
+                  >
+                    {getFulfilmentLabel(activeInfoProduct)}
+                  </p>
+                </div>
+              </div>
 
               {/* FAQ accordion */}
               {activeInfoProduct.questions &&
@@ -2145,9 +2186,7 @@ export default function ShopPage() {
             </div>
           </div>
         </div>
-      )}
-
-      {/* Colour Picker Modal */}
+      )}      {/* Colour Picker Modal */}
       {colourPickerProduct && (
         <div className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
@@ -2387,9 +2426,7 @@ export default function ShopPage() {
             </div>
           </div>
         </div>
-      )}
-
-      {/* Login / Signup Popup */}
+      )}      {/* Login / Signup Popup */}
       <ToolAuthModal
         isOpen={showAuthModal}
         onClose={() => {
@@ -2398,6 +2435,120 @@ export default function ShopPage() {
         }}
         onAuthenticated={handleAuthenticated}
       />
+
+      {/* Floating WhatsApp Contact Widget */}
+      <div className="fixed bottom-5 right-4 sm:bottom-7 sm:right-7 z-[70] flex flex-col items-end gap-3">
+        {showWhatsAppPanel && (
+          <div className="paintdomain-whatsapp-panel w-[min(350px,calc(100vw-2rem))] overflow-hidden rounded-2xl bg-white shadow-2xl border border-gray-200">
+            <div
+              className="flex items-center gap-3 px-5 py-4 text-white"
+              style={{ backgroundColor: "#075E46" }}
+            >
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15">
+                <svg
+                  viewBox="0 0 32 32"
+                  className="h-6 w-6"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M16.02 3C8.85 3 3.02 8.78 3.02 15.9c0 2.27.6 4.49 1.74 6.46L3 29l6.83-1.78a13.1 13.1 0 0 0 6.19 1.56h.01c7.17 0 13-5.79 13-12.9 0-3.45-1.35-6.69-3.8-9.13A12.9 12.9 0 0 0 16.02 3Zm0 23.6h-.01c-1.9 0-3.76-.51-5.38-1.49l-.39-.23-4.05 1.06 1.08-3.93-.25-.4a10.67 10.67 0 0 1-1.64-5.71c0-5.87 4.8-10.64 10.65-10.64 2.84 0 5.51 1.1 7.52 3.12a10.55 10.55 0 0 1 3.12 7.52c0 5.87-4.79 10.7-10.65 10.7Zm5.85-7.99c-.32-.16-1.9-.94-2.2-1.05-.3-.11-.51-.16-.72.16-.21.32-.83 1.05-1.02 1.27-.19.21-.38.24-.7.08-.32-.16-1.35-.5-2.57-1.58-.95-.84-1.59-1.88-1.78-2.2-.18-.32-.02-.49.14-.65.14-.14.32-.38.48-.57.16-.19.21-.32.32-.54.1-.21.05-.4-.03-.56-.08-.16-.72-1.72-.99-2.35-.26-.61-.52-.53-.72-.54h-.61c-.21 0-.56.08-.86.4-.3.32-1.13 1.1-1.13 2.67s1.16 3.1 1.32 3.31c.16.21 2.28 3.47 5.52 4.86.77.33 1.37.53 1.84.68.77.24 1.47.21 2.02.13.62-.09 1.9-.78 2.17-1.53.27-.75.27-1.4.19-1.53-.08-.14-.29-.22-.61-.38Z" />
+                </svg>
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold text-sm">
+                  Paintdomain Support
+                </p>
+                <p className="text-xs text-white/80">
+                  We're here to help
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowWhatsAppPanel(false)}
+                aria-label="Close WhatsApp contact panel"
+                className="rounded-full p-1.5 text-white/90 transition hover:bg-white/15 hover:text-white"
+              >
+                <X size={19} />
+              </button>
+            </div>
+
+            <div className="p-5">
+              <p className="text-sm font-semibold text-gray-900">
+                Can't find what you're looking for?
+              </p>
+
+              <p className="mt-2 text-sm leading-relaxed text-gray-600">
+                Tell us what you need. Our team will be happy to help you find
+                the right paint or product.
+              </p>
+
+              <a
+                href="https://wa.me/2348084999530?text=Hello%20Paintdomain%2C%20I%20am%20browsing%20your%20shop%20and%20need%20help%20finding%20a%20product."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white transition hover:brightness-95 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2"
+                style={{ backgroundColor: "#25D366" }}
+              >
+                <svg
+                  viewBox="0 0 32 32"
+                  className="h-5 w-5"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M16.02 3C8.85 3 3.02 8.78 3.02 15.9c0 2.27.6 4.49 1.74 6.46L3 29l6.83-1.78a13.1 13.1 0 0 0 6.19 1.56h.01c7.17 0 13-5.79 13-12.9 0-3.45-1.35-6.69-3.8-9.13A12.9 12.9 0 0 0 16.02 3Zm0 23.6h-.01c-1.9 0-3.76-.51-5.38-1.49l-.39-.23-4.05 1.06 1.08-3.93-.25-.4a10.67 10.67 0 0 1-1.64-5.71c0-5.87 4.8-10.64 10.65-10.64 2.84 0 5.51 1.1 7.52 3.12a10.55 10.55 0 0 1 3.12 7.52c0 5.87-4.79 10.7-10.65 10.7Zm5.85-7.99c-.32-.16-1.9-.94-2.2-1.05-.3-.11-.51-.16-.72.16-.21.32-.83 1.05-1.02 1.27-.19.21-.38.24-.7.08-.32-.16-1.35-.5-2.57-1.58-.95-.84-1.59-1.88-1.78-2.2-.18-.32-.02-.49.14-.65.14-.14.32-.38.48-.57.16-.19.21-.32.32-.54.1-.21.05-.4-.03-.56-.08-.16-.72-1.72-.99-2.35-.26-.61-.52-.53-.72-.54h-.61c-.21 0-.56.08-.86.4-.3.32-1.13 1.1-1.13 2.67s1.16 3.1 1.32 3.31c.16.21 2.28 3.47 5.52 4.86.77.33 1.37.53 1.84.68.77.24 1.47.21 2.02.13.62-.09 1.9-.78 2.17-1.53.27-.75.27-1.4.19-1.53-.08-.14-.29-.22-.61-.38Z" />
+                </svg>
+
+                Chat with us on WhatsApp
+              </a>
+
+              <p className="mt-3 text-center text-[11px] text-gray-400">
+                WhatsApp support · Paintdomain
+              </p>
+            </div>
+          </div>
+        )}
+
+        <div className="flex items-center gap-3">
+          {!showWhatsAppPanel && (
+            <button
+              type="button"
+              onClick={() => setShowWhatsAppPanel(true)}
+              className="hidden sm:block rounded-full border border-green-100 bg-white px-4 py-2.5 text-xs font-semibold text-gray-700 shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl"
+            >
+              Can't find what you need?{" "}
+              <span className="text-green-700">Chat with us</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setShowWhatsAppPanel((open) => !open)}
+            aria-label={
+              showWhatsAppPanel
+                ? "Close WhatsApp contact"
+                : "Open WhatsApp contact"
+            }
+            aria-expanded={showWhatsAppPanel}
+            className="paintdomain-whatsapp-button flex h-14 w-14 items-center justify-center rounded-full text-white shadow-xl transition-transform hover:scale-110 focus:outline-none focus:ring-4 focus:ring-green-300"
+            style={{ backgroundColor: "#25D366" }}
+          >
+            {showWhatsAppPanel ? (
+              <X size={25} />
+            ) : (
+              <svg
+                viewBox="0 0 32 32"
+                className="h-8 w-8"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M16.02 3C8.85 3 3.02 8.78 3.02 15.9c0 2.27.6 4.49 1.74 6.46L3 29l6.83-1.78a13.1 13.1 0 0 0 6.19 1.56h.01c7.17 0 13-5.79 13-12.9 0-3.45-1.35-6.69-3.8-9.13A12.9 12.9 0 0 0 16.02 3Zm0 23.6h-.01c-1.9 0-3.76-.51-5.38-1.49l-.39-.23-4.05 1.06 1.08-3.93-.25-.4a10.67 10.67 0 0 1-1.64-5.71c0-5.87 4.8-10.64 10.65-10.64 2.84 0 5.51 1.1 7.52 3.12a10.55 10.55 0 0 1 3.12 7.52c0 5.87-4.79 10.7-10.65 10.7Zm5.85-7.99c-.32-.16-1.9-.94-2.2-1.05-.3-.11-.51-.16-.72.16-.21.32-.83 1.05-1.02 1.27-.19.21-.38.24-.7.08-.32-.16-1.35-.5-2.57-1.58-.95-.84-1.59-1.88-1.78-2.2-.18-.32-.02-.49.14-.65.14-.14.32-.38.48-.57.16-.19.21-.32.32-.54.1-.21.05-.4-.03-.56-.08-.16-.72-1.72-.99-2.35-.26-.61-.52-.53-.72-.54h-.61c-.21 0-.56.08-.86.4-.3.32-1.13 1.1-1.13 2.67s1.16 3.1 1.32 3.31c.16.21 2.28 3.47 5.52 4.86.77.33 1.37.53 1.84.68.77.24 1.47.21 2.02.13.62-.09 1.9-.78 2.17-1.53.27-.75.27-1.4.19-1.53-.08-.14-.29-.22-.61-.38Z" />
+              </svg>
+            )}
+          </button>
+        </div>
+      </div>
 
       <Footer />
     </main>
