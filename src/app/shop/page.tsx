@@ -47,9 +47,12 @@
 // interface Product {
 //   _id: string;
 //   productName: string;
-//   productCategory: string;
+//   productCategory: string | string[];
 //   productDescription: string;
 //   price: number;
+//   discountEnabled?: boolean;
+//   discountPercentage?: number;
+//   discountedPrice?: number | null;
 //   coverageInformation: string;
 //   productFeatures: string[];
 //   status: string;
@@ -66,6 +69,29 @@
 //   selectedColour: string;
 // }
 
+// /*
+// |--------------------------------------------------------------------------
+// | PRODUCT CATEGORY HELPERS
+// |--------------------------------------------------------------------------
+// | Supports both old products with a single category and new products
+// | with multiple categories.
+// */
+
+// const normalizeCategories = (
+//   value?: string | string[] | null
+// ): string[] => {
+//   if (Array.isArray(value)) {
+//     return value.filter(
+//       (category): category is string =>
+//         typeof category === "string" && category.trim().length > 0
+//     );
+//   }
+
+//   return typeof value === "string" && value.trim()
+//     ? [value.trim()]
+//     : [];
+// };
+
 // const getStockLabel = (product: Product) =>
 //   product.stockAvailability === "out_of_stock"
 //     ? "Out of Stock"
@@ -78,6 +104,43 @@
 
 // const isProductOutOfStock = (product: Product) =>
 //   product.stockAvailability === "out_of_stock";
+
+// // Always keep the original product price unchanged.
+// // Use the backend-calculated discountedPrice when available.
+// const getEffectiveProductPrice = (product: Product): number => {
+//   if (
+//     product.discountEnabled &&
+//     Number(product.discountPercentage) > 0 &&
+//     Number(product.discountPercentage) <= 100
+//   ) {
+//     const backendDiscountedPrice = Number(product.discountedPrice);
+
+//     if (
+//       product.discountedPrice !== null &&
+//       product.discountedPrice !== undefined &&
+//       Number.isFinite(backendDiscountedPrice) &&
+//       backendDiscountedPrice >= 0
+//     ) {
+//       return backendDiscountedPrice;
+//     }
+
+//     return Number(
+//       (
+//         Number(product.price) *
+//         (1 - Number(product.discountPercentage) / 100)
+//       ).toFixed(2)
+//     );
+//   }
+
+//   return Number(product.price);
+// };
+
+// const hasActiveDiscount = (product: Product): boolean =>
+//   Boolean(
+//     product.discountEnabled &&
+//       Number(product.discountPercentage) > 0 &&
+//       Number(product.discountPercentage) <= 100
+//   );
 
 // export default function ShopPage() {
 //   const [cat, setCat] = useState("All");
@@ -127,8 +190,20 @@
 //     },
 //   });
 
+//   /*
+//   |--------------------------------------------------------------------------
+//   | MULTIPLE CATEGORY FILTERING
+//   |--------------------------------------------------------------------------
+//   */
+
 //   const category = data
-//     ? Array.from(new Set(data.map((p) => p.productCategory))).filter(Boolean)
+//     ? Array.from(
+//         new Set(
+//           data.flatMap((product) =>
+//             normalizeCategories(product.productCategory)
+//           )
+//         )
+//       )
 //     : [];
 
 //   const CATS = ["All", ...category];
@@ -136,7 +211,11 @@
 //   const list = (data || []).filter((p) => p.status === "active");
 
 //   const filtered = list
-//     .filter((p) => cat === "All" || p.productCategory === cat)
+//     .filter(
+//       (p) =>
+//         cat === "All" ||
+//         normalizeCategories(p.productCategory).includes(cat)
+//     )
 //     .filter(
 //       (p) =>
 //         !search ||
@@ -202,7 +281,6 @@
 
 //     onError: (err: Error) => {
 //       console.error("Add product to cart error:", err);
-
 //       toast.error(err.message || "Failed to add to cart");
 //     },
 //   });
@@ -212,9 +290,7 @@
 //     setShowAuthModal(false);
 
 //     if (pendingCartItem) {
-//       // Add the exact product, colour and quantity selected before login
 //       mutation.mutate(pendingCartItem);
-
 //       setPendingCartItem(null);
 //     }
 //   };
@@ -223,7 +299,6 @@
 //   const handleAddToCart = () => {
 //     if (!colourPickerProduct) return;
 
-//     // Prevent adding an out-of-stock product
 //     if (isProductOutOfStock(colourPickerProduct)) {
 //       toast.error("This product is currently out of stock.");
 //       closeColourPicker();
@@ -251,17 +326,14 @@
 //       [colourPickerProduct._id]: pickerSelectedVariant,
 //     }));
 
-//     // Check whether the customer is logged in
 //     const token = getToken();
 
 //     if (!token) {
-//       // Keep the selected product details while the customer authenticates
 //       setPendingCartItem(cartItem);
 //       setShowAuthModal(true);
 //       return;
 //     }
 
-//     // Customer is already logged in
 //     mutation.mutate(cartItem);
 //   };
 
@@ -269,6 +341,28 @@
 
 //   return (
 //     <main className="min-h-screen" style={{ backgroundColor: COLORS.bg }}>
+//       {/* Discount badge animation */}
+//       <style jsx global>{`
+//         @keyframes paintdomain-discount-pulse {
+//           0%, 100% {
+//             opacity: 1;
+//           }
+//           50% {
+//             opacity: 0.35;
+//           }
+//         }
+
+//         .paintdomain-discount-badge {
+//           animation: paintdomain-discount-pulse 1.8s ease-in-out infinite;
+//         }
+
+//         @media (prefers-reduced-motion: reduce) {
+//           .paintdomain-discount-badge {
+//             animation: none;
+//           }
+//         }
+//       `}</style>
+
 //       <Navbar />
 
 //       {/* Hero */}
@@ -427,8 +521,21 @@
 
 //                         <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none" />
 
+//                         {/* Animated orange discount badge */}
+//                         {hasActiveDiscount(p) && (
+//                           <span
+//                             className="paintdomain-discount-badge absolute top-2 left-2 bg-orange-500 text-white text-[10px] sm:text-xs font-extrabold tracking-wide px-3 py-1.5 rounded-md shadow-lg z-30"
+//                             style={{
+//                               boxShadow: "0 3px 12px rgba(249,115,22,0.4)",
+//                             }}
+//                           >
+//                             {Number(p.discountPercentage)}% OFF
+//                           </span>
+//                         )}
+
 //                         <span className="absolute top-2 right-2 bg-black/50 text-white text-[8px] sm:text-[9px] font-bold px-2 py-0.5 rounded-full backdrop-blur-sm z-20 max-w-[75%] truncate">
-//                           {p.productCategory}
+//                           {normalizeCategories(p.productCategory).join(", ") ||
+//                             "Uncategorised"}
 //                         </span>
 
 //                         {outOfStock && (
@@ -457,13 +564,28 @@
 //                         </div>
 
 //                         {/* Price */}
-//                         <div className="mt-3 sm:mt-4">
-//                           <span
-//                             className="text-lg sm:text-2xl font-bold"
-//                             style={{ color: COLORS.accent }}
-//                           >
-//                             {formatCurrency(p.price)}
-//                           </span>
+//                         <div className="mt-3 sm:mt-4 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+//                           {hasActiveDiscount(p) ? (
+//                             <>
+//                               <span
+//                                 className="text-lg sm:text-2xl font-bold"
+//                                 style={{ color: COLORS.accent }}
+//                               >
+//                                 {formatCurrency(getEffectiveProductPrice(p))}
+//                               </span>
+
+//                               <span className="text-xs sm:text-sm line-through text-gray-400">
+//                                 {formatCurrency(p.price)}
+//                               </span>
+//                             </>
+//                           ) : (
+//                             <span
+//                               className="text-lg sm:text-2xl font-bold"
+//                               style={{ color: COLORS.accent }}
+//                             >
+//                               {formatCurrency(p.price)}
+//                             </span>
+//                           )}
 //                         </div>
 
 //                         {/* Stock and fulfilment information */}
@@ -647,137 +769,81 @@
 //             </div>
 
 //             <div className="p-6 overflow-y-auto space-y-5">
-//               {/* Details grid */}
-//               <div
-//                 className="grid grid-cols-2 gap-3 text-xs border p-3.5 rounded-xl"
-//                 style={{
-//                   backgroundColor: COLORS.bg,
-//                   borderColor: "rgba(197,154,70,0.2)",
-//                 }}
-//               >
-//                 <div>
-//                   <p
-//                     className="mb-0.5 font-medium"
-//                     style={{ color: COLORS.secondaryText }}
-//                   >
-//                     Category
-//                   </p>
-//                   <p
-//                     className="font-semibold"
-//                     style={{ color: COLORS.primaryText }}
-//                   >
-//                     {activeInfoProduct.productCategory}
-//                   </p>
-//                 </div>
+              
+// {/* Details grid */}
+// <div
+//   className="grid grid-cols-2 gap-3 text-xs border p-3.5 rounded-xl"
+//   style={{
+//     backgroundColor: COLORS.bg,
+//     borderColor: "rgba(197,154,70,0.2)",
+//   }}
+// >
+//   <div>
+//     <p
+//       className="mb-0.5 font-medium"
+//       style={{ color: COLORS.secondaryText }}
+//     >
+//       Categories
+//     </p>
+//     <p
+//       className="font-semibold"
+//       style={{ color: COLORS.primaryText }}
+//     >
+//       {normalizeCategories(
+//         activeInfoProduct.productCategory
+//       ).join(", ") || "Uncategorised"}
+//     </p>
+//   </div>
 
-//                 <div>
-//                   <p
-//                     className="mb-0.5 font-medium"
-//                     style={{ color: COLORS.secondaryText }}
-//                   >
-//                     Coverage
-//                   </p>
-//                   <p
-//                     className="font-semibold"
-//                     style={{ color: COLORS.primaryText }}
-//                   >
-//                     {activeInfoProduct.coverageInformation || "N/A"}
-//                   </p>
-//                 </div>
+//   <div>
+//     <p
+//       className="mb-0.5 font-medium"
+//       style={{ color: COLORS.secondaryText }}
+//     >
+//       Coverage
+//     </p>
+//     <p
+//       className="font-semibold"
+//       style={{ color: COLORS.primaryText }}
+//     >
+//       {activeInfoProduct.coverageInformation || "N/A"}
+//     </p>
+//   </div>
 
-//                 <div>
-//                   <p
-//                     className="mb-0.5 font-medium"
-//                     style={{ color: COLORS.secondaryText }}
-//                   >
-//                     Available Colours
-//                   </p>
-//                   <p
-//                     className="font-semibold"
-//                     style={{ color: COLORS.primaryText }}
-//                   >
-//                     {activeInfoProduct.variants?.length ?? 0} variant
-//                     {activeInfoProduct.variants?.length !== 1 ? "s" : ""}
-//                   </p>
-//                 </div>
+//   <div>
+//     <p
+//       className="mb-0.5 font-medium"
+//       style={{ color: COLORS.secondaryText }}
+//     >
+//       Stock Availability
+//     </p>
+//     <p
+//       className={`font-semibold ${
+//         isProductOutOfStock(activeInfoProduct)
+//           ? "text-red-600"
+//           : "text-green-700"
+//       }`}
+//     >
+//       {getStockLabel(activeInfoProduct)}
+//     </p>
+//   </div>
 
-//                 <div>
-//                   <p
-//                     className="mb-0.5 font-medium"
-//                     style={{ color: COLORS.secondaryText }}
-//                   >
-//                     Stock Availability
-//                   </p>
-//                   <p
-//                     className={`font-semibold ${
-//                       isProductOutOfStock(activeInfoProduct)
-//                         ? "text-red-600"
-//                         : "text-green-700"
-//                     }`}
-//                   >
-//                     {getStockLabel(activeInfoProduct)}
-//                   </p>
-//                 </div>
+//   <div>
+//     <p
+//       className="mb-0.5 font-medium"
+//       style={{ color: COLORS.secondaryText }}
+//     >
+//       Fulfilment Type
+//     </p>
+//     <p
+//       className="font-semibold"
+//       style={{ color: COLORS.primaryText }}
+//     >
+//       {getFulfilmentLabel(activeInfoProduct)}
+//     </p>
+//   </div>
+// </div>
 
-//                 <div>
-//                   <p
-//                     className="mb-0.5 font-medium"
-//                     style={{ color: COLORS.secondaryText }}
-//                   >
-//                     Fulfilment Type
-//                   </p>
-//                   <p
-//                     className="font-semibold"
-//                     style={{ color: COLORS.primaryText }}
-//                   >
-//                     {getFulfilmentLabel(activeInfoProduct)}
-//                   </p>
-//                 </div>
-//               </div>
-
-//               {/* Variants list */}
-//               {activeInfoProduct.variants?.length > 0 && (
-//                 <div>
-//                   <h4
-//                     className="text-xs font-semibold uppercase tracking-wider mb-2"
-//                     style={{ color: COLORS.primaryText }}
-//                   >
-//                     Colour Options
-//                   </h4>
-
-//                   <div className="flex flex-wrap gap-2">
-//                     {activeInfoProduct.variants.map((v) => (
-//                       <div
-//                         key={v._id}
-//                         className="flex items-center gap-2 border rounded-lg px-3 py-1.5 bg-white text-xs"
-//                         style={{ borderColor: "rgba(197,154,70,0.2)" }}
-//                       >
-//                         {v.image?.url ? (
-//                           <img
-//                             src={v.image.url}
-//                             alt={v.colourName}
-//                             className="w-5 h-5 rounded-full object-cover flex-shrink-0 border"
-//                             style={{ borderColor: "rgba(197,154,70,0.3)" }}
-//                           />
-//                         ) : (
-//                           <div className="w-5 h-5 rounded-full bg-gray-200 flex-shrink-0" />
-//                         )}
-
-//                         <span style={{ color: COLORS.primaryText }}>
-//                           {v.colourName}
-//                         </span>
-
-//                         <span
-//                           className="font-mono opacity-60"
-//                           style={{ color: COLORS.secondaryText }}
-//                         >
-//                           {v.colourCode}
-//                         </span>
-//                       </div>
-//                     ))}
-//                   </div>
-//                 </div>
-//               )}
 
 //               {/* FAQ accordion */}
 //               {activeInfoProduct.questions &&
@@ -898,6 +964,32 @@
 //                 >
 //                   {colourPickerProduct.productName}
 //                 </h2>
+
+//                 <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+//                   {hasActiveDiscount(colourPickerProduct) ? (
+//                     <>
+//                       <span
+//                         className="text-lg font-bold"
+//                         style={{ color: COLORS.accent }}
+//                       >
+//                         {formatCurrency(
+//                           getEffectiveProductPrice(colourPickerProduct)
+//                         )}
+//                       </span>
+
+//                       <span className="text-sm line-through text-gray-400">
+//                         {formatCurrency(colourPickerProduct.price)}
+//                       </span>
+//                     </>
+//                   ) : (
+//                     <span
+//                       className="text-lg font-bold"
+//                       style={{ color: COLORS.accent }}
+//                     >
+//                       {formatCurrency(colourPickerProduct.price)}
+//                     </span>
+//                   )}
+//                 </div>
 
 //                 {colourPickerProduct.productFeatures?.length > 0 && (
 //                   <div className="flex flex-wrap gap-2 mt-4">
@@ -1105,6 +1197,8 @@
 //     </main>
 //   );
 // }
+
+
 
 
 
