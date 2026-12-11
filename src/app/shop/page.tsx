@@ -2437,7 +2437,7 @@ export default function ShopPage() {
       />
 
       {/* Floating WhatsApp Contact Widget */}
-      <div className="fixed bottom-4 right-4 sm:right-7 z-[70] flex flex-col items-end gap-3">
+      <div className="fixed bottom-4 right-4 sm:right-7 z-[70] flex flex-col items-end gap-3"> 
         {showWhatsAppPanel && (
           <div className="paintdomain-whatsapp-panel w-[min(350px,calc(100vw-2rem))] overflow-hidden rounded-2xl bg-white shadow-2xl border border-gray-200">
             <div
