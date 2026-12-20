@@ -2,11 +2,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, ShoppingCart, Users, X, Settings,LogOut, Package,Brush,Calculator,PenTool, ImageIcon, FileText,Mail,MessageSquare,CreditCard, PenBox } from "lucide-react";
+import { LayoutDashboard, ShoppingCart, Users, X, Settings,LogOut, Package,Brush,Calculator,PenTool, ImageIcon, FileText,Mail,MessageSquare,CreditCard, PenBox, Wallet } from "lucide-react";
 import { clearToken } from "@/lib/endpointRoute";
 
 const navItems = [
   { label: "Overview",          href: "/painter-dashboard",                   icon: LayoutDashboard },
+  {
+  label: "Wallet & Referrals",  href: "/painter-dashboard/wallet",  icon: Wallet,},
   { label: "Reviews",          href: "/painter-dashboard/reviews",          icon: Package },
     // { label: "Tools",          href: "/dashboard/tools",          icon: PenTool},
         // { label: "Training",          href: "/dashboard/lesson",          icon: PenBox},

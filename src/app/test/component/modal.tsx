@@ -1,4 +1,3 @@
-
 // "use client";
 
 // import React, { useState } from "react";
@@ -20,6 +19,9 @@
 //   productCategory: string;
 //   productDescription: string;
 //   price: number;
+//   discountEnabled?: boolean;
+//   discountPercentage?: number;
+//   discountedPrice?: number | null;
 //   stockQuantity: number;
 //   coverageInformation: string;
 //   productFeatures: string[];
@@ -87,58 +89,106 @@
 
 //   const [orderSuccess, setOrderSuccess] = useState(false);
 
-//   // Identify tool cart items
+//   // Identify tool cart items.
 //   const isToolItem = (item: CartItem) =>
 //     item.itemType === "tool" || !!item.tool;
 
-//   // Get item name
+//   // Get item name.
 //   const getItemName = (item: CartItem) =>
 //     isToolItem(item)
 //       ? item.tool?.name || "Tool"
 //       : item.product?.productName || "Paint Product";
 
-//   // Get item price
-//   const getItemPrice = (item: CartItem) =>
+//   // Get discount percentage for active product discounts.
+//   const getDiscountPercentage = (item: CartItem): number => {
+//     if (isToolItem(item) || !item.product) return 0;
+
+//     const percentage = Number(
+//       item.product.discountPercentage
+//     );
+
+//     if (
+//       item.product.discountEnabled !== true ||
+//       !Number.isFinite(percentage) ||
+//       percentage <= 0 ||
+//       percentage > 100
+//     ) {
+//       return 0;
+//     }
+
+//     return percentage;
+//   };
+
+//   // Get original item price.
+//   const getOriginalItemPrice = (item: CartItem) =>
 //     Number(
 //       isToolItem(item)
 //         ? item.tool?.price || 0
 //         : item.product?.price || 0
 //     );
 
-//   // Get item ID
+//   // Get effective price after discount.
+//   const getItemPrice = (item: CartItem) => {
+//     const originalPrice = getOriginalItemPrice(item);
+//     const discountPercentage = getDiscountPercentage(item);
+
+//     if (!discountPercentage) return originalPrice;
+
+//     const backendDiscountedPrice = Number(
+//       item.product?.discountedPrice
+//     );
+
+//     if (
+//       item.product?.discountedPrice !== null &&
+//       item.product?.discountedPrice !== undefined &&
+//       Number.isFinite(backendDiscountedPrice) &&
+//       backendDiscountedPrice >= 0
+//     ) {
+//       return backendDiscountedPrice;
+//     }
+
+//     return Math.round(
+//       (originalPrice * (1 - discountPercentage / 100) +
+//         Number.EPSILON) *
+//         100
+//     ) / 100;
+//   };
+
+//   // Get item ID.
 //   const getItemId = (item: CartItem) =>
 //     isToolItem(item)
 //       ? item.tool?._id || ""
 //       : item.product?._id || "";
 
-//   // Calculate subtotal for ALL items
+//   // Calculate subtotal for all items using discounted prices.
 //   const subtotal = cartItems.reduce(
 //     (sum, item) =>
 //       sum + getItemPrice(item) * item.quantity,
 //     0
 //   );
 
-//   // Count PAINT BUCKETS ONLY
+//   // Count paint buckets only.
 //   const totalBuckets = cartItems.reduce(
 //     (sum, item) =>
 //       sum + (isToolItem(item) ? 0 : item.quantity),
 //     0
 //   );
 
-//   // Abuja free delivery applies to paint buckets only
+//   // Abuja free delivery applies to paint buckets only.
 //   const qualifiesForFreeDelivery =
 //     customerInfo?.state === ABUJA_STATE &&
 //     totalBuckets >= FREE_DELIVERY_MINIMUM;
 
-//   // Delivery fee excludes tools
+//   // Delivery fee excludes tools.
 //   const deliveryFee = qualifiesForFreeDelivery
 //     ? 0
 //     : totalBuckets * DELIVERY_FEE_PER_BUCKET;
 
-//   // Grand total includes products, tools and delivery
+//   // Grand total includes products, tools and delivery.
 //   const total = subtotal + deliveryFee;
 
-//   // Format mixed cart items for Payment component
+//   // Format mixed cart items for Payment component.
+//   // The price passed here reflects the active discount.
 //   const formattedCartItems = cartItems.map((item) => {
 //     const toolItem = isToolItem(item);
 
@@ -155,7 +205,7 @@
 //     };
 //   });
 
-//   // Show success screen after successful order
+//   // Show success screen after successful order.
 //   if (orderSuccess) {
 //     return (
 //       <div className="bg-brand-card border border-brand-border rounded-2xl shadow-2xl w-full max-w-md mx-auto overflow-hidden">
@@ -248,6 +298,8 @@
 
 //               const itemName = getItemName(item);
 //               const itemPrice = getItemPrice(item);
+//               const originalPrice = getOriginalItemPrice(item);
+//               const discountPercentage = getDiscountPercentage(item);
 
 //               const variant = !toolItem
 //                 ? item.product?.variants?.find(
@@ -306,14 +358,30 @@
 //                           Tool
 //                         </span>
 //                       )}
+
+//                       {discountPercentage > 0 && (
+//                         <span className="inline-flex mt-1 rounded-full bg-green-500/15 border border-green-500/30 px-2 py-0.5 text-[9px] font-bold text-green-400">
+//                           {discountPercentage}% OFF
+//                         </span>
+//                       )}
 //                     </div>
 //                   </div>
 
-//                   <span className="text-brand-accent font-semibold ml-2 flex-shrink-0">
-//                     {formatCurrency(
-//                       itemPrice * item.quantity
+//                   <div className="ml-2 flex-shrink-0 text-right">
+//                     {discountPercentage > 0 && (
+//                       <p className="text-brand-mid line-through text-[10px]">
+//                         {formatCurrency(
+//                           originalPrice * item.quantity
+//                         )}
+//                       </p>
 //                     )}
-//                   </span>
+
+//                     <span className="text-brand-accent font-semibold">
+//                       {formatCurrency(
+//                         itemPrice * item.quantity
+//                       )}
+//                     </span>
+//                   </div>
 //                 </div>
 //               );
 //             })}
@@ -364,7 +432,7 @@
 //           </div>
 //         </div>
 
-//         {/* Flutterwave Payment */}
+//         {/* Nomba Payment */}
 //         <CartCheckout
 //           cartItems={formattedCartItems}
 //           deliveryFee={deliveryFee}
@@ -394,8 +462,6 @@
 // };
 
 // export default Modal;
-
-
 
 
 "use client";
@@ -487,19 +553,18 @@ const Modal: React.FC<ModalProps> = ({
     customerInfo?.emailAddress || ""
   );
 
+  const [referralCode, setReferralCode] = useState("");
+
   const [orderSuccess, setOrderSuccess] = useState(false);
 
-  // Identify tool cart items.
   const isToolItem = (item: CartItem) =>
     item.itemType === "tool" || !!item.tool;
 
-  // Get item name.
   const getItemName = (item: CartItem) =>
     isToolItem(item)
       ? item.tool?.name || "Tool"
       : item.product?.productName || "Paint Product";
 
-  // Get discount percentage for active product discounts.
   const getDiscountPercentage = (item: CartItem): number => {
     if (isToolItem(item) || !item.product) return 0;
 
@@ -519,7 +584,6 @@ const Modal: React.FC<ModalProps> = ({
     return percentage;
   };
 
-  // Get original item price.
   const getOriginalItemPrice = (item: CartItem) =>
     Number(
       isToolItem(item)
@@ -527,7 +591,6 @@ const Modal: React.FC<ModalProps> = ({
         : item.product?.price || 0
     );
 
-  // Get effective price after discount.
   const getItemPrice = (item: CartItem) => {
     const originalPrice = getOriginalItemPrice(item);
     const discountPercentage = getDiscountPercentage(item);
@@ -554,47 +617,41 @@ const Modal: React.FC<ModalProps> = ({
     ) / 100;
   };
 
-  // Get item ID.
   const getItemId = (item: CartItem) =>
     isToolItem(item)
       ? item.tool?._id || ""
       : item.product?._id || "";
 
-  // Calculate subtotal for all items using discounted prices.
   const subtotal = cartItems.reduce(
     (sum, item) =>
       sum + getItemPrice(item) * item.quantity,
     0
   );
 
-  // Count paint buckets only.
   const totalBuckets = cartItems.reduce(
     (sum, item) =>
       sum + (isToolItem(item) ? 0 : item.quantity),
     0
   );
 
-  // Abuja free delivery applies to paint buckets only.
   const qualifiesForFreeDelivery =
     customerInfo?.state === ABUJA_STATE &&
     totalBuckets >= FREE_DELIVERY_MINIMUM;
 
-  // Delivery fee excludes tools.
   const deliveryFee = qualifiesForFreeDelivery
     ? 0
     : totalBuckets * DELIVERY_FEE_PER_BUCKET;
 
-  // Grand total includes products, tools and delivery.
   const total = subtotal + deliveryFee;
 
-  // Format mixed cart items for Payment component.
-  // The price passed here reflects the active discount.
   const formattedCartItems = cartItems.map((item) => {
     const toolItem = isToolItem(item);
 
     return {
       id: getItemId(item),
-      itemType: toolItem ? "tool" as const : "product" as const,
+      itemType: toolItem
+        ? ("tool" as const)
+        : ("product" as const),
       productName: getItemName(item),
       name: getItemName(item),
       price: getItemPrice(item),
@@ -605,7 +662,6 @@ const Modal: React.FC<ModalProps> = ({
     };
   });
 
-  // Show success screen after successful order.
   if (orderSuccess) {
     return (
       <div className="bg-brand-card border border-brand-border rounded-2xl shadow-2xl w-full max-w-md mx-auto overflow-hidden">
@@ -682,6 +738,40 @@ const Modal: React.FC<ModalProps> = ({
               onChange={(e) => setEmail(e.target.value)}
               className={inputCls}
             />
+          </div>
+        </div>
+
+        {/* Referral Code */}
+        <div className="flex flex-col gap-2">
+          <p className="text-brand-accent text-[10px] font-bold uppercase tracking-widest">
+            Referral Code (Optional)
+          </p>
+
+          <div className="bg-brand-raised border border-brand-border/30 rounded-xl p-4">
+            <label className="block text-brand-lt-gray text-xs font-medium mb-2">
+              Did someone refer you to Paintdomain?
+            </label>
+
+            <input
+              type="text"
+              placeholder="Enter 5-letter referral code"
+              value={referralCode}
+              onChange={(e) =>
+                setReferralCode(
+                  e.target.value
+                    .toUpperCase()
+                    .replace(/[^A-Z]/g, "")
+                    .slice(0, 5)
+                )
+              }
+              maxLength={5}
+              autoComplete="off"
+              className={`${inputCls} uppercase tracking-widest`}
+            />
+
+            <p className="text-brand-mid text-[10px] mt-2">
+              Enter the referral code of the person who introduced you to Paintdomain.
+            </p>
           </div>
         </div>
 
@@ -795,9 +885,7 @@ const Modal: React.FC<ModalProps> = ({
               </div>
 
               <div className="flex justify-between text-xs text-brand-mid">
-                <span>
-                  Paint Buckets ({totalBuckets})
-                </span>
+                <span>Paint Buckets ({totalBuckets})</span>
                 <span>{totalBuckets} buckets</span>
               </div>
 
@@ -837,19 +925,16 @@ const Modal: React.FC<ModalProps> = ({
           cartItems={formattedCartItems}
           deliveryFee={deliveryFee}
           customerInfo={{
-            email:
-              email || customerInfo?.emailAddress || "",
-            name:
-              fullName || customerInfo?.fullName || "",
+            email: email || customerInfo?.emailAddress || "",
+            name: fullName || customerInfo?.fullName || "",
             phone_number:
               phoneNumber || customerInfo?.phoneNumber || "",
           }}
-          deliveryAddress={
-            customerInfo?.deliveryAddress || ""
-          }
+          deliveryAddress={customerInfo?.deliveryAddress || ""}
           state={customerInfo?.state || ""}
           city={customerInfo?.city || ""}
           notes={customerInfo?.notes}
+          referralCode={referralCode.trim()}
           onSuccess={() => setOrderSuccess(true)}
         />
 

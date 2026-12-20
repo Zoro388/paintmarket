@@ -368,6 +368,8 @@ export const apiInitializeNombaPayment = (body: {
   state: string;
   city: string;
   notes?: string;
+  referralCode?: string;
+  useWallet?: boolean;
   orderedProducts: {
     itemType?: "product" | "tool";
     productId?: string;
@@ -384,3 +386,40 @@ export const apiVerifyNombaPayment = (reference: string) =>
   endpointRoute
     .post("/payments/nomba/verify", { reference })
     .then((response) => response.data);
+// ==========================================
+// WALLET, REFERRAL AND WITHDRAWAL API
+// ==========================================
+
+export const apiGetMyWallet = () =>
+  endpointRoute.get("/wallet").then((r) => r.data);
+
+export const apiGetMyWalletTransactions = (params?: {
+  page?: number;
+  limit?: number;
+  type?: string;
+  status?: string;
+}) =>
+  endpointRoute.get("/wallet/transactions", { params }).then((r) => r.data);
+
+export const apiGetMyReferralStats = () =>
+  endpointRoute.get("/referrals").then((r) => r.data);
+
+export const apiGetMyReferralHistory = (params?: {
+  page?: number;
+  limit?: number;
+}) =>
+  endpointRoute.get("/referrals/history", { params }).then((r) => r.data);
+
+export const apiRequestWalletWithdrawal = (body: {
+  amount: number;
+  bankName: string;
+  accountNumber: string;
+  accountName: string;
+}) =>
+  endpointRoute.post("/wallet/withdrawals", body).then((r) => r.data);
+
+export const apiGetMyWithdrawals = (params?: {
+  page?: number;
+  limit?: number;
+}) =>
+  endpointRoute.get("/wallet/withdrawals", { params }).then((r) => r.data);

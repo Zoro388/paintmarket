@@ -21,6 +21,7 @@ import {
   PenBox,
   CalendarDays,
   QrCode,
+  Wallet,
 } from "lucide-react";
 import { clearToken } from "@/lib/endpointRoute";
 
@@ -34,10 +35,10 @@ const navItems = [
   },
 
   {
-  label: "Painter Bookings",
-  href: "/dashboard/painter-bookings",
-  icon: Brush,
-},
+    label: "Painter Bookings",
+    href: "/dashboard/painter-bookings",
+    icon: Brush,
+  },
 
   { label: "Tools", href: "/dashboard/tools", icon: PenTool },
   { label: "QR Code Generator", href: "/dashboard/qr-code", icon: QrCode },
@@ -47,6 +48,13 @@ const navItems = [
   // { label: "Orders", href: "/dashboard/orders", icon: ShoppingCart },
 
   { label: "Customers", href: "/dashboard/customers", icon: Users },
+
+  {
+    label: "Referral & Wallet",
+    href: "/dashboard/referrals",
+    icon: Wallet,
+  },
+
   { label: "Portfolio", href: "/dashboard/portfolio", icon: ImageIcon },
   { label: "Blog", href: "/dashboard/blog", icon: FileText },
   { label: "Banner", href: "/dashboard/banner", icon: Settings },

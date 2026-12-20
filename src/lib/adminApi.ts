@@ -299,3 +299,50 @@ export const adminUpdateVariant = (productId: string, variantId: string, fd: For
 export const adminDeleteVariant = (productId: string, variantId: string) =>
   endpointRoute.delete(`/products/${productId}/variants/${variantId}`).then((r) => r.data);
 
+// ==========================================
+// ADMIN REFERRAL AND WALLET MANAGEMENT
+// ==========================================
+
+export const adminGetReferralOverview = (params?: {
+  page?: number;
+  limit?: number;
+  role?: "customer" | "painter" | "admin";
+  search?: string;
+  performance?: "orders" | "earnings" | "customers";
+  from?: string;
+  to?: string;
+}) =>
+  endpointRoute
+    .get("/admin/wallet/referrals", { params })
+    .then((r) => r.data);
+
+export const adminGetWithdrawals = (params?: {
+  page?: number;
+  limit?: number;
+  status?: "pending" | "paid" | "rejected";
+  role?: "customer" | "painter";
+}) =>
+  endpointRoute
+    .get("/admin/wallet/withdrawals", { params })
+    .then((r) => r.data);
+
+export const adminMarkWithdrawalPaid = (
+  id: string,
+  body: {
+    paymentReference: string;
+    adminNote?: string;
+  }
+) =>
+  endpointRoute
+    .patch(`/admin/wallet/withdrawals/${id}/pay`, body)
+    .then((r) => r.data);
+
+export const adminRejectWithdrawal = (
+  id: string,
+  body: {
+    reason: string;
+  }
+) =>
+  endpointRoute
+    .patch(`/admin/wallet/withdrawals/${id}/reject`, body)
+    .then((r) => r.data);

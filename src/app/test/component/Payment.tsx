@@ -1,462 +1,20 @@
-// "use client";
-
-// import React, { useState } from "react";
-// import {
-//   useFlutterwave,
-//   closePaymentModal,
-// } from "flutterwave-react-v3";
-// import {
-//   apiCreateOrder,
-//   apiClearCart,
-// } from "@/lib/userApi";
-// import toast from "react-hot-toast";
-// import {
-//   Loader,
-//   ShoppingBag,
-// } from "lucide-react";
-// import {
-//   useQueryClient,
-// } from "@tanstack/react-query";
-
-// // Types
-
-// interface CheckoutCartItem {
-//   id: string;
-//   itemType?: "product" | "tool";
-//   productName: string;
-//   name: string;
-//   price: number;
-//   quantity: number;
-//   selectedColour?: string;
-// }
-// export interface CheckoutCustomerInfo {
-//   email: string;
-//   name: string;
-//   phone_number: string;
-// }
-
-// interface CartCheckoutProps {
-//   cartItems: CheckoutCartItem[];
-//   customerInfo: CheckoutCustomerInfo;
-//   deliveryAddress: string;
-//   state: string;
-//   city: string;
-//   notes?: string;
-//   deliveryFee: number;
-//   onSuccess: () => void;
-// }
-
-// // Component
-
-// const CartCheckout: React.FC<CartCheckoutProps> = ({
-//   cartItems,
-//   customerInfo,
-//   deliveryAddress,
-//   state,
-//   city,
-//   notes,
-//   deliveryFee,
-//   onSuccess,
-// }) => {
-//   const [loading, setLoading] = useState(false);
-
-//   const queryClient = useQueryClient();
-
-//   // Calculate total
-
-//   const subtotal = cartItems.reduce(
-//     (sum, item) =>
-//       sum + item.price * item.quantity,
-//     0
-//   );
-
-//   const total = subtotal + deliveryFee;
-
-//   // Flutterwave configuration
-
-//   const config = {
-//     public_key:
-//       process.env.NEXT_PUBLIC_FLUTTERWAVE_PUBLIC_KEY || "",
-
-//     tx_ref: `PM-${Date.now()}-${Math.floor(
-//       Math.random() * 999999
-//     )}`,
-
-//     amount: total,
-
-//     currency: "NGN",
-
-//     payment_options:
-//       "card,ussd,bank_transfer",
-
-//     customer: {
-//       email: customerInfo.email,
-//       phone_number:
-//         customerInfo.phone_number,
-//       name: customerInfo.name,
-//     },
-
-//     customizations: {
-//       title: "Smart Choice PaintMarket",
-
-//       description: `Payment for ${
-//         cartItems.length
-//       } item${
-//         cartItems.length !== 1
-//           ? "s"
-//           : ""
-//       }`,
-
-//       logo: "",
-//     },
-//   };
-
-//   const handleFlutterPayment =
-//     useFlutterwave(config);
-
-//   // Handle payment
-
-//   const handlePay = () => {
-//     console.log("=================================");
-//     console.log("PAY BUTTON CLICKED");
-//     console.log("=================================");
-
-//     console.log(
-//       "Cart items:",
-//       cartItems
-//     );
-
-//     console.log(
-//       "Customer info:",
-//       customerInfo
-//     );
-
-//     console.log(
-//       "Paint subtotal:",
-//       subtotal
-//     );
-
-//     console.log(
-//       "Delivery fee:",
-//       deliveryFee
-//     );
-
-//     console.log(
-//       "Grand total:",
-//       total
-//     );
-
-//     console.log(
-//       "Flutterwave public key:",
-//       process.env
-//         .NEXT_PUBLIC_FLUTTERWAVE_PUBLIC_KEY
-//     );
-
-//     // Validate email
-
-//     if (!customerInfo.email) {
-//       toast.error(
-//         "Email is required"
-//       );
-//       return;
-//     }
-
-//     // Validate name
-
-//     if (!customerInfo.name) {
-//       toast.error(
-//         "Full name is required"
-//       );
-//       return;
-//     }
-
-//     // Validate phone number
-
-//     if (!customerInfo.phone_number) {
-//       toast.error(
-//         "Phone number is required"
-//       );
-//       return;
-//     }
-
-//     // Validate cart
-
-//     if (
-//       !cartItems ||
-//       cartItems.length === 0
-//     ) {
-//       toast.error(
-//         "Your cart is empty"
-//       );
-//       return;
-//     }
-
-//     // Validate total
-
-//     if (total <= 0) {
-//       toast.error(
-//         "Invalid payment amount"
-//       );
-//       return;
-//     }
-
-//     // Validate Flutterwave public key
-
-//     if (
-//       !process.env
-//         .NEXT_PUBLIC_FLUTTERWAVE_PUBLIC_KEY
-//     ) {
-//       toast.error(
-//         "Flutterwave public key is missing. Please contact support."
-//       );
-
-//       console.error(
-//         "NEXT_PUBLIC_FLUTTERWAVE_PUBLIC_KEY is missing."
-//       );
-
-//       return;
-//     }
-
-//     console.log(
-//       "Starting Flutterwave payment..."
-//     );
-
-//     console.log(
-//       "Payment amount:",
-//       total
-//     );
-
-//     // Open Flutterwave
-
-//     handleFlutterPayment({
-//       callback: async (response) => {
-//         console.log(
-//           "================================="
-//         );
-
-//         console.log(
-//           "FLUTTERWAVE RESPONSE"
-//         );
-
-//         console.log(
-//           response
-//         );
-
-//         console.log(
-//           "================================="
-//         );
-
-//         // Close Flutterwave modal
-
-//         closePaymentModal();
-
-//         // Check payment status
-
-//         if (
-//           response.status ===
-//             "successful" ||
-//           response.status ===
-//             "completed"
-//         ) {
-//           setLoading(true);
-
-//           try {
-//             // Get payment reference
-
-//             const paymentReference =
-//               String(
-//                 response.transaction_id ??
-//                   response.tx_ref ??
-//                   ""
-//               );
-
-//             console.log(
-//               "Payment reference:",
-//               paymentReference
-//             );
-
-//             if (!paymentReference) {
-//               throw new Error(
-//                 "Payment was successful, but no payment reference was received."
-//               );
-//             }
-
-//             // Create order
-
-//             console.log(
-//               "Creating order..."
-//             );
-
-//             await apiCreateOrder({
-//               deliveryAddress,
-
-//               state,
-
-//               city,
-
-//               orderedProducts: cartItems.map((item) => ({
-//   itemType: item.itemType || "product",
-//   ...(item.itemType === "tool"
-//     ? { toolId: item.id }
-//     : {
-//         productId: item.id,
-//         selectedColour: item.selectedColour || "",
-//       }),
-//   quantity: item.quantity,
-// })),
-
-//               paymentMethod:
-//                 "flutterwave",
-
-//               paymentReference,
-
-//               notes:
-//                 notes || undefined,
-//             });
-
-//             console.log(
-//               "Order created successfully."
-//             );
-
-//             // Clear backend cart
-
-//             try {
-//               console.log(
-//                 "Clearing backend cart..."
-//               );
-
-//               await apiClearCart();
-
-//               console.log(
-//                 "Backend cart cleared successfully."
-//               );
-//             } catch (cartError) {
-//               console.error(
-//                 "Cart clearing failed:",
-//                 cartError
-//               );
-
-//               // Cart clearing failure should
-//               // not cancel the successful order.
-//             }
-
-//             // Refresh cart query
-
-//             await queryClient.invalidateQueries(
-//               {
-//                 queryKey: [
-//                   "cart-product",
-//                 ],
-//               }
-//             );
-
-//             console.log(
-//               "Cart query refreshed."
-//             );
-
-//             // Success message
-
-//             toast.success(
-//               "Order placed successfully!"
-//             );
-
-//             // Tell parent component
-
-//             onSuccess();
-//           } catch (err: unknown) {
-//             console.error(
-//               "ORDER CREATION ERROR:",
-//               err
-//             );
-
-//             const message =
-//               err instanceof Error
-//                 ? err.message
-//                 : "Order failed. Contact support.";
-
-//             toast.error(message);
-//           } finally {
-//             setLoading(false);
-//           }
-//         } else {
-//           console.log(
-//             "Payment was not successful:",
-//             response
-//           );
-
-//           toast.error(
-//             "Payment was not completed. Please try again."
-//           );
-//         }
-//       },
-
-//       // Flutterwave modal closed
-
-//       onClose: () => {
-//         console.log(
-//           "Flutterwave payment window closed."
-//         );
-
-//         toast(
-//           "Payment cancelled",
-//           {
-//             icon: "ℹ️",
-//           }
-//         );
-//       },
-//     });
-//   };
-
-//   // Render
-
-//   return (
-//     <button
-//       type="button"
-//       onClick={handlePay}
-//       disabled={loading}
-//       className="w-full flex items-center justify-center gap-2
-//         bg-brand-accent text-brand-black
-//         font-bold py-3.5 rounded-xl
-//         hover:bg-brand-accent-lt
-//         transition-all text-sm
-//         disabled:opacity-50
-//         disabled:cursor-not-allowed
-//         shadow-md"
-//     >
-//       {loading ? (
-//         <>
-//           <Loader
-//             size={16}
-//             className="animate-spin"
-//           />
-
-//           Processing Order…
-//         </>
-//       ) : (
-//         <>
-//           <ShoppingBag size={16} />
-
-//           Pay ₦
-//           {total.toLocaleString()}
-//           {" "}
-//           with Flutterwave
-//         </>
-//       )}
-//     </button>
-//   );
-// };
-
-// export default CartCheckout;
-
-
-
-
-
 "use client";
 
-import { useState } from "react";
-import { Loader2, ShoppingBag } from "lucide-react";
-import { apiInitializeNombaPayment } from "@/lib/userApi";
+import { useEffect, useState } from "react";
+import {
+  Loader2,
+  ShoppingBag,
+  Wallet,
+  ShieldCheck,
+  AlertCircle,
+  CheckCircle,
+} from "lucide-react";
+
+import {
+  apiInitializeNombaPayment,
+  apiGetMyWallet,
+  apiClearCart,
+} from "@/lib/userApi";
 
 interface CheckoutCartItem {
   id: string;
@@ -474,6 +32,12 @@ interface CheckoutCustomerInfo {
   phone_number: string;
 }
 
+interface WalletData {
+  availableBalance: number;
+  pendingWithdrawalBalance: number;
+  isActive: boolean;
+}
+
 interface CartCheckoutProps {
   cartItems: CheckoutCartItem[];
   customerInfo: CheckoutCustomerInfo;
@@ -482,6 +46,7 @@ interface CartCheckoutProps {
   city: string;
   notes?: string;
   deliveryFee: number;
+  referralCode?: string;
   onSuccess: () => void;
 }
 
@@ -493,19 +58,139 @@ export default function Payment({
   city,
   notes,
   deliveryFee,
+  referralCode: initialReferralCode,
+  onSuccess,
 }: CartCheckoutProps) {
   const [isLoading, setIsLoading] = useState(false);
+
   const [error, setError] = useState("");
 
+  const [wallet, setWallet] = useState<WalletData | null>(null);
+
+  const [walletLoading, setWalletLoading] = useState(true);
+
+  const [useWallet, setUseWallet] = useState(false);
+
+const [referralCode, setReferralCode] = useState(
+  initialReferralCode || ""
+);
+
+  const [pendingReference, setPendingReference] = useState("");
+
+  const [pendingMessage, setPendingMessage] = useState("");
+
+  const [orderCompleted, setOrderCompleted] = useState(false);
+
+  // ==========================================
+  // FETCH CUSTOMER WALLET
+  // ==========================================
+
+  useEffect(() => {
+    let mounted = true;
+
+    const fetchWallet = async () => {
+      try {
+        setWalletLoading(true);
+
+        const response = await apiGetMyWallet();
+
+        if (!mounted) return;
+
+        if (response?.success && response?.wallet) {
+          setWallet({
+            availableBalance: Number(
+              response.wallet.availableBalance || 0
+            ),
+            pendingWithdrawalBalance: Number(
+              response.wallet.pendingWithdrawalBalance || 0
+            ),
+            isActive: response.wallet.isActive === true,
+          });
+        }
+      } catch (walletError) {
+        console.error(
+          "Unable to load checkout wallet:",
+          walletError
+        );
+
+        if (mounted) {
+          setWallet(null);
+        }
+      } finally {
+        if (mounted) {
+          setWalletLoading(false);
+        }
+      }
+    };
+
+    void fetchWallet();
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  // ==========================================
+  // ORDER TOTAL
+  // ==========================================
+
   const subtotal = cartItems.reduce(
-    (total, item) => total + Number(item.price) * item.quantity,
+    (total, item) =>
+      total + Number(item.price) * Number(item.quantity),
     0
   );
 
   const totalAmount = subtotal + deliveryFee;
 
+  const availableBalance = Number(
+    wallet?.availableBalance || 0
+  );
+
+  const estimatedWalletContribution =
+    useWallet && wallet?.isActive
+      ? Math.min(availableBalance, totalAmount)
+      : 0;
+
+  const estimatedExternalPayment = Math.max(
+    0,
+    totalAmount - estimatedWalletContribution
+  );
+
+  const formatMoney = (amount: number) =>
+    `₦${Number(amount || 0).toLocaleString("en-NG", {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    })}`;
+
+  // ==========================================
+  // CLEAR CART AFTER WALLET-ONLY PAYMENT
+  // ==========================================
+
+  const completeWalletOnlyOrder = async () => {
+    if (orderCompleted) return;
+
+    setOrderCompleted(true);
+
+    try {
+      await apiClearCart();
+    } catch (cartError) {
+      console.error(
+        "Wallet payment succeeded, but cart clearing failed:",
+        cartError
+      );
+    }
+
+    onSuccess();
+  };
+
+  // ==========================================
+  // INITIALIZE PAYMENT
+  // ==========================================
+
   const handlePayment = async () => {
-    if (isLoading) return;
+    if (isLoading || pendingReference || orderCompleted) {
+      return;
+    }
 
     setError("");
 
@@ -520,12 +205,37 @@ export default function Payment({
       !state ||
       !city
     ) {
-      setError("Please complete your delivery information.");
+      setError(
+        "Please complete your delivery information."
+      );
       return;
     }
 
-    if (totalAmount <= 0) {
+    if (
+      !Number.isFinite(totalAmount) ||
+      totalAmount <= 0
+    ) {
       setError("Your order total is invalid.");
+      return;
+    }
+
+    if (
+      referralCode.trim() &&
+      !/^[A-Za-z]{5}$/.test(referralCode.trim())
+    ) {
+      setError(
+        "Referral codes must contain exactly 5 letters."
+      );
+      return;
+    }
+
+    if (
+      useWallet &&
+      (!wallet || !wallet.isActive)
+    ) {
+      setError(
+        "Your wallet is unavailable. Please continue without wallet payment."
+      );
       return;
     }
 
@@ -537,31 +247,89 @@ export default function Payment({
         state,
         city,
         notes,
+
+        referralCode: referralCode.trim().toUpperCase(),
+
+        useWallet,
+
         orderedProducts: cartItems.map((item) => {
           const isTool = item.itemType === "tool";
 
           return {
             itemType: isTool ? "tool" : "product",
+
             ...(isTool
-              ? { toolId: item.id }
+              ? {
+                  toolId: item.id,
+                }
               : {
                   productId: item.id,
-                  selectedColour: item.selectedColour || "Default",
+                  selectedColour:
+                    item.selectedColour || "Default",
                 }),
+
             quantity: item.quantity,
           };
         }),
       });
 
-      if (!response?.success || !response?.checkoutLink) {
-        throw new Error(
-          response?.message ||
-            "Unable to start your Nomba payment."
+      // ======================================
+      // UNCERTAIN NOMBA CHECKOUT
+      // ======================================
+
+      if (
+        response?.pending === true ||
+        response?.checkoutStatus === "unknown"
+      ) {
+        setPendingReference(
+          response.reference || ""
         );
+
+        setPendingMessage(
+          response.message ||
+            "We could not confirm the Nomba checkout response. Your order and wallet reservation have been preserved. Please contact support before attempting another payment."
+        );
+
+        setIsLoading(false);
+
+        return;
       }
 
-      window.location.assign(response.checkoutLink);
+      // ======================================
+      // WALLET-ONLY PAYMENT
+      // ======================================
+
+      if (
+        response?.success &&
+        response?.paid &&
+        response?.walletOnly
+      ) {
+        await completeWalletOnlyOrder();
+        return;
+      }
+
+      // ======================================
+      // NOMBA PAYMENT
+      // ======================================
+
+      if (
+        response?.success &&
+        response?.checkoutLink
+      ) {
+        window.location.assign(response.checkoutLink);
+        return;
+      }
+
+      throw new Error(
+        response?.message ||
+          "Unable to start your payment. Please try again."
+      );
     } catch (err: unknown) {
+      console.error(
+        "Checkout initialization error:",
+        err
+      );
+
       const message =
         err instanceof Error
           ? err.message
@@ -572,30 +340,226 @@ export default function Payment({
     }
   };
 
+  // ==========================================
+  // RENDER
+  // ==========================================
+
   return (
     <div className="w-full space-y-4">
+
+      {/* ORDER SUMMARY */}
+
       <div className="rounded-xl border border-gray-200 bg-white p-4 space-y-3">
+
         <div className="flex justify-between text-sm text-gray-600">
-          <span>Subtotal</span>
-          <span>
-            ₦{subtotal.toLocaleString("en-NG")}
-          </span>
+          <span>Products and tools subtotal</span>
+
+          <span>{formatMoney(subtotal)}</span>
         </div>
 
         <div className="flex justify-between text-sm text-gray-600">
           <span>Delivery fee</span>
-          <span>
-            ₦{deliveryFee.toLocaleString("en-NG")}
-          </span>
+
+          <span>{formatMoney(deliveryFee)}</span>
         </div>
 
         <div className="border-t border-gray-200 pt-3 flex justify-between font-bold text-gray-900">
-          <span>Total</span>
-          <span>
-            ₦{totalAmount.toLocaleString("en-NG")}
-          </span>
+          <span>Total order amount</span>
+
+          <span>{formatMoney(totalAmount)}</span>
         </div>
+
       </div>
+
+      {/* WALLET PAYMENT OPTION */}
+
+      <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 space-y-3">
+
+        <div className="flex items-center gap-2 text-emerald-900">
+          <Wallet size={20} />
+
+          <h3 className="font-bold text-sm">
+            Paintdomain Wallet
+          </h3>
+        </div>
+
+        {walletLoading ? (
+          <div className="flex items-center gap-2 text-sm text-gray-600">
+            <Loader2 size={15} className="animate-spin" />
+
+            Loading wallet balance...
+          </div>
+        ) : wallet ? (
+          <>
+            <div className="flex justify-between items-center gap-3">
+
+              <div>
+                <p className="text-xs text-gray-600">
+                  Available balance
+                </p>
+
+                <p className="text-xl font-bold text-emerald-900">
+                  {formatMoney(availableBalance)}
+                </p>
+              </div>
+
+              <div className="text-right">
+                <p className="text-xs text-gray-600">
+                  Pending withdrawals
+                </p>
+
+                <p className="text-sm font-semibold text-gray-700">
+                  {formatMoney(
+                    wallet.pendingWithdrawalBalance
+                  )}
+                </p>
+              </div>
+
+            </div>
+
+            {wallet.isActive ? (
+              <label className="flex items-start gap-3 cursor-pointer border-t border-emerald-200 pt-3">
+
+                <input
+                  type="checkbox"
+                  checked={useWallet}
+                  onChange={(event) =>
+                    setUseWallet(event.target.checked)
+                  }
+                  disabled={
+  isLoading ||
+  !!pendingReference ||
+  availableBalance <= 0
+}
+                  className="mt-1 h-4 w-4 accent-emerald-700"
+                />
+
+                <span className="flex-1">
+
+                  <span className="block text-sm font-semibold text-emerald-950">
+                    Use my wallet balance
+                  </span>
+
+                  <span className="block text-xs text-gray-600 mt-1">
+                    Apply your available wallet balance to this order.
+                    Any remaining amount will be paid through Nomba.
+                  </span>
+
+                </span>
+
+              </label>
+            ) : (
+              <p className="text-xs text-red-700 border-t border-emerald-200 pt-3">
+                Your wallet is currently unavailable.
+              </p>
+            )}
+
+            {useWallet && wallet.isActive && (
+              <div className="rounded-lg bg-white border border-emerald-200 p-3 space-y-2">
+
+                <div className="flex justify-between text-sm">
+                  <span className="text-gray-600">
+                    Wallet contribution
+                  </span>
+
+                  <span className="font-semibold text-emerald-800">
+                    {formatMoney(
+                      estimatedWalletContribution
+                    )}
+                  </span>
+                </div>
+
+                <div className="flex justify-between text-sm">
+                  <span className="text-gray-600">
+                    Remaining Nomba payment
+                  </span>
+
+                  <span className="font-semibold text-gray-900">
+                    {formatMoney(
+                      estimatedExternalPayment
+                    )}
+                  </span>
+                </div>
+
+              </div>
+            )}
+          </>
+        ) : (
+          <p className="text-xs text-gray-600">
+            Your wallet balance could not be loaded. You can still
+            continue with Nomba payment.
+          </p>
+        )}
+
+      </div>
+
+      {/* REFERRAL CODE */}
+
+      <div className="rounded-xl border border-gray-200 bg-white p-4 space-y-2">
+
+        <label
+          htmlFor="checkout-referral-code"
+          className="block text-sm font-semibold text-gray-800"
+        >
+          Referral Code (Optional)
+        </label>
+
+        <input
+          id="checkout-referral-code"
+          type="text"
+          value={referralCode}
+          onChange={(event) =>
+            setReferralCode(
+              event.target.value
+                .toUpperCase()
+                .replace(/[^A-Z]/g, "")
+                .slice(0, 5)
+            )
+          }
+          placeholder="Enter 5-letter referral code"
+          maxLength={5}
+          disabled={isLoading || !!pendingReference}
+          className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm text-gray-900 uppercase outline-none focus:border-emerald-700"
+        />
+
+        <p className="text-xs text-gray-500">
+          Enter the referral code of the person who introduced
+          you to Paintdomain.
+        </p>
+
+      </div>
+
+      {/* PENDING CHECKOUT NOTICE */}
+
+      {pendingReference && (
+        <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 space-y-2">
+
+          <div className="flex items-center gap-2 text-amber-900">
+            <AlertCircle size={19} />
+
+            <p className="font-bold text-sm">
+              Payment Confirmation Pending
+            </p>
+          </div>
+
+          <p className="text-sm text-amber-900 leading-6">
+            {pendingMessage}
+          </p>
+
+          {pendingReference && (
+            <p className="text-xs text-amber-800 break-all">
+              Order reference: {pendingReference}
+            </p>
+          )}
+
+          <p className="text-xs font-semibold text-amber-900">
+            Do not submit another checkout for this order.
+          </p>
+
+        </div>
+      )}
+
+      {/* ERROR MESSAGE */}
 
       {error && (
         <div className="rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-red-700">
@@ -603,28 +567,73 @@ export default function Payment({
         </div>
       )}
 
-      <button
-        type="button"
-        onClick={handlePayment}
-        disabled={isLoading || cartItems.length === 0}
-        className="w-full flex items-center justify-center gap-2 rounded-lg bg-[#1B5E20] px-5 py-4 font-semibold text-white transition hover:bg-[#144a19] disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        {isLoading ? (
-          <>
-            <Loader2 className="h-5 w-5 animate-spin" />
-            Preparing secure payment...
-          </>
-        ) : (
-          <>
-            <ShoppingBag className="h-5 w-5" />
-            Pay ₦{totalAmount.toLocaleString("en-NG")} with Nomba
-          </>
-        )}
-      </button>
+      {/* WALLET-ONLY INFORMATION */}
 
-      <p className="text-center text-xs text-gray-500">
+      {useWallet &&
+        estimatedExternalPayment === 0 &&
+        totalAmount > 0 && (
+          <div className="flex items-start gap-2 rounded-lg bg-emerald-50 border border-emerald-200 p-3 text-sm text-emerald-900">
+
+            <CheckCircle
+              size={18}
+              className="mt-0.5 flex-shrink-0"
+            />
+
+            <p>
+              Your available wallet balance is sufficient to pay
+              for this entire order. No external Nomba payment
+              will be required.
+            </p>
+
+          </div>
+        )}
+
+      {/* PAYMENT BUTTON */}
+
+      {!pendingReference && (
+        <button
+          type="button"
+          onClick={handlePayment}
+          disabled={
+            isLoading ||
+            cartItems.length === 0 ||
+            orderCompleted
+          }
+          className="w-full flex items-center justify-center gap-2 rounded-lg bg-[#1B5E20] px-5 py-4 font-semibold text-white transition hover:bg-[#144a19] disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {isLoading ? (
+            <>
+              <Loader2 className="h-5 w-5 animate-spin" />
+
+              Preparing secure payment...
+            </>
+          ) : useWallet &&
+            estimatedExternalPayment === 0 ? (
+            <>
+              <Wallet className="h-5 w-5" />
+
+              Pay with Wallet
+            </>
+          ) : (
+            <>
+              <ShoppingBag className="h-5 w-5" />
+
+              {useWallet
+                ? `Pay ${formatMoney(
+                    estimatedExternalPayment
+                  )} with Nomba`
+                : `Pay ${formatMoney(totalAmount)} with Nomba`}
+            </>
+          )}
+        </button>
+      )}
+
+      <div className="flex items-center justify-center gap-2 text-xs text-gray-500">
+        <ShieldCheck size={15} />
+
         Secure payment powered by Nomba.
-      </p>
+      </div>
+
     </div>
   );
 }
