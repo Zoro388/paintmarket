@@ -1859,33 +1859,31 @@ export default function CartPage() {
   );
 
   // Add the exact Wax Polish product when the customer clicks.
-  const waxPolishMutation = useMutation({
-    mutationFn: (payload: {
-      productId: string;
-      quantity: number;
-      selectedColour: string;
-    }) => apiAddToCart(payload),
+const waxPolishMutation = useMutation({
+  mutationFn: (payload: {
+    productId: string;
+    quantity: number;
+    selectedColour: string;
+  }) => apiAddToCart(payload),
 
-    onSuccess: async () => {
-      await qc.invalidateQueries({
-        queryKey: ["cart-product"],
-      });
+  onSuccess: async () => {
+    await qc.invalidateQueries({
+      queryKey: ["cart-product"],
+    });
 
-      toast.success(
-        "Wax Polish added to your cart! Continue shopping."
-      );
+    toast.success(
+      "Wax Polish successfully added to your cart!"
+    );
+  },
 
-      router.push("/shop");
-    },
-
-    onError: (err: any) => {
-      toast.error(
-        err?.response?.data?.message ||
-          err?.message ||
-          "Unable to add Wax Polish to your cart."
-      );
-    },
-  });
+  onError: (err: any) => {
+    toast.error(
+      err?.response?.data?.message ||
+        err?.message ||
+        "Unable to add Wax Polish to your cart."
+    );
+  },
+});
 
   const handleAddWaxPolish = () => {
     if (waxPolishQuantityToAdd <= 0) {
