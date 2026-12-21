@@ -7,6 +7,7 @@ import { clearToken } from "@/lib/endpointRoute";
 
 const navItems = [
   { label: "Overview",          href: "/painter-dashboard",                   icon: LayoutDashboard },
+    { label: "Shop", href: "/shop", icon: ShoppingCart },
   {
   label: "Wallet & Referrals",  href: "/painter-dashboard/wallet",  icon: Wallet,},
   { label: "Reviews",          href: "/painter-dashboard/reviews",          icon: Package },
