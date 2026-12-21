@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { type FormEvent, useMemo, useState } from "react";
 import {
   useMutation,
   useQuery,
@@ -382,16 +382,16 @@ export default function AdminReferralsPage() {
     .reduce((sum, item) => sum + Number(item.amount || 0), 0);
 
   return (
-    <div className="min-h-screen bg-brand-white p-4 md:p-8">
-      <div className="mx-auto max-w-7xl space-y-6">
+    <div className="min-h-screen bg-slate-50 px-3 py-5 text-slate-800 sm:px-5 lg:px-8 lg:py-8">
+      <div className="mx-auto max-w-[1500px] space-y-7">
         {/* PAGE HEADER */}
-        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+        <div className="flex flex-col justify-between gap-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7 md:flex-row md:items-center">
           <div>
-            <h1 className="text-2xl font-bold text-brand-black md:text-3xl">
+            <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 md:text-3xl">
               Referral & Wallet Management
             </h1>
 
-            <p className="mt-2 text-sm text-brand-mid">
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
               Monitor referral performance and manage wallet withdrawals.
             </p>
           </div>
@@ -407,7 +407,7 @@ export default function AdminReferralsPage() {
                 queryKey: ["admin-withdrawals"],
               });
             }}
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-brand-border px-4 py-2 text-sm font-semibold text-brand-black hover:bg-gray-50"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-sky-100"
           >
             <RefreshCw size={16} />
             Refresh data
@@ -446,14 +446,14 @@ export default function AdminReferralsPage() {
         </div>
 
         {/* TABS */}
-        <div className="flex flex-wrap gap-2 border-b border-brand-border">
+        <div className="flex flex-wrap gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm">
           <button
             type="button"
             onClick={() => setActiveTab("referrals")}
-            className={`border-b-2 px-4 py-3 text-sm font-semibold ${
+            className={`rounded-xl border px-4 py-3 text-sm font-bold transition ${
               activeTab === "referrals"
-                ? "border-brand-accent text-brand-black"
-                : "border-transparent text-brand-mid"
+                ? "border-sky-600 bg-sky-50 text-sky-800 shadow-sm"
+                : "border-transparent text-slate-500 hover:bg-slate-50 hover:text-slate-800"
             }`}
           >
             <span className="inline-flex items-center gap-2">
@@ -465,10 +465,10 @@ export default function AdminReferralsPage() {
           <button
             type="button"
             onClick={() => setActiveTab("withdrawals")}
-            className={`border-b-2 px-4 py-3 text-sm font-semibold ${
+            className={`rounded-xl border px-4 py-3 text-sm font-bold transition ${
               activeTab === "withdrawals"
-                ? "border-brand-accent text-brand-black"
-                : "border-transparent text-brand-mid"
+                ? "border-sky-600 bg-sky-50 text-sky-800 shadow-sm"
+                : "border-transparent text-slate-500 hover:bg-slate-50 hover:text-slate-800"
             }`}
           >
             <span className="inline-flex items-center gap-2">
@@ -481,7 +481,7 @@ export default function AdminReferralsPage() {
         {/* REFERRALS TAB */}
         {activeTab === "referrals" && (
           <section className="space-y-5">
-            <div className="rounded-xl border border-brand-border bg-white p-4">
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
               <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                 <div className="relative">
                   <Search
@@ -507,7 +507,7 @@ export default function AdminReferralsPage() {
                     setReferralRole(event.target.value);
                     setReferralPage(1);
                   }}
-                  className="rounded-lg border border-brand-border px-3 py-3 text-sm outline-none focus:border-brand-accent"
+                  className="rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm font-medium text-slate-700 shadow-sm outline-none focus:border-sky-500 focus:ring-4 focus:ring-sky-100"
                 >
                   <option value="all">All account roles</option>
                   <option value="customer">Customers</option>
@@ -521,7 +521,7 @@ export default function AdminReferralsPage() {
                     setPerformance(event.target.value);
                     setReferralPage(1);
                   }}
-                  className="rounded-lg border border-brand-border px-3 py-3 text-sm outline-none focus:border-brand-accent"
+                  className="rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm font-medium text-slate-700 shadow-sm outline-none focus:border-sky-500 focus:ring-4 focus:ring-sky-100"
                 >
                   <option value="earnings">Sort by earnings</option>
                   <option value="orders">Sort by successful orders</option>
@@ -530,13 +530,13 @@ export default function AdminReferralsPage() {
               </div>
             </div>
 
-            <div className="overflow-hidden rounded-xl border border-brand-border bg-white">
-              <div className="flex flex-col justify-between gap-2 border-b border-brand-border p-4 sm:flex-row sm:items-center">
+            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+              <div className="flex flex-col justify-between gap-2 border-b border-slate-200 bg-slate-50/80 p-5 sm:flex-row sm:items-center">
                 <div>
-                  <h2 className="font-bold text-brand-black">
+                  <h2 className="text-base font-bold tracking-tight text-slate-900">
                     Referral owners
                   </h2>
-                  <p className="mt-1 text-xs text-brand-mid">
+                  <p className="mt-1 text-xs font-medium text-slate-500">
                     {referralPagination.total.toLocaleString("en-NG")} accounts found
                   </p>
                 </div>
@@ -554,37 +554,37 @@ export default function AdminReferralsPage() {
               ) : (
                 <>
                   <div className="overflow-x-auto">
-                    <table className="w-full min-w-[1050px] text-left text-sm">
-                      <thead className="bg-gray-50 text-xs uppercase text-brand-mid">
+                    <table className="w-full min-w-[1050px] text-left text-sm text-slate-700">
+                      <thead className="bg-slate-100 text-[11px] font-bold uppercase tracking-wider text-slate-600">
                         <tr>
-                          <th className="px-4 py-4">Account</th>
-                          <th className="px-4 py-4">Referral ID</th>
-                          <th className="px-4 py-4">Role</th>
-                          <th className="px-4 py-4">Customers</th>
-                          <th className="px-4 py-4">Paid orders</th>
-                          <th className="px-4 py-4">Total earned</th>
-                          <th className="px-4 py-4">Reversed</th>
-                          <th className="px-4 py-4">Net earnings</th>
-                          <th className="px-4 py-4">Available balance</th>
-                          <th className="px-4 py-4">Pending withdrawal</th>
+                          <th className="px-4 py-4 text-slate-700">Account</th>
+                          <th className="px-4 py-4 text-slate-700">Referral ID</th>
+                          <th className="px-4 py-4 text-slate-700">Role</th>
+                          <th className="px-4 py-4 text-slate-700">Customers</th>
+                          <th className="px-4 py-4 text-slate-700">Paid orders</th>
+                          <th className="px-4 py-4 text-slate-700">Total earned</th>
+                          <th className="px-4 py-4 text-slate-700">Reversed</th>
+                          <th className="px-4 py-4 text-slate-700">Net earnings</th>
+                          <th className="px-4 py-4 text-slate-700">Available balance</th>
+                          <th className="px-4 py-4 text-slate-700">Pending withdrawal</th>
                         </tr>
                       </thead>
 
-                      <tbody className="divide-y divide-brand-border">
+                      <tbody className="divide-y divide-slate-100">
                         {referralOwners.map((owner) => (
-                          <tr key={owner.userId} className="hover:bg-gray-50">
-                            <td className="px-4 py-4">
-                              <p className="font-semibold text-brand-black">
+                          <tr key={owner.userId} className="transition-colors hover:bg-sky-50/50">
+                            <td className="px-4 py-4 text-slate-700">
+                              <p className="font-semibold text-slate-900">
                                 {owner.name || "Unnamed account"}
                               </p>
-                              <p className="mt-1 text-xs text-brand-mid">
+                              <p className="mt-1 text-xs font-medium text-slate-500">
                                 {owner.email}
                               </p>
                             </td>
 
-                            <td className="px-4 py-4">
+                            <td className="px-4 py-4 text-slate-700">
                               <div className="flex items-center gap-2">
-                                <span className="font-mono font-bold tracking-wider text-brand-black">
+                                <span className="rounded-md bg-slate-100 px-2 py-1 font-mono text-xs font-bold tracking-wider text-slate-800">
                                   {owner.referralId || "—"}
                                 </span>
 
@@ -595,7 +595,7 @@ export default function AdminReferralsPage() {
                                     onClick={() =>
                                       copyReferralId(owner.referralId)
                                     }
-                                    className="rounded p-1 text-brand-mid hover:bg-gray-100"
+                                    className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
                                   >
                                     <Copy size={14} />
                                   </button>
@@ -603,35 +603,35 @@ export default function AdminReferralsPage() {
                               </div>
                             </td>
 
-                            <td className="px-4 py-4 capitalize">
+                            <td className="px-4 py-4 font-medium capitalize text-slate-700">
                               {owner.role}
                             </td>
 
-                            <td className="px-4 py-4">
+                            <td className="px-4 py-4 text-slate-700">
                               {owner.uniqueReferredCustomers}
                             </td>
 
-                            <td className="px-4 py-4">
+                            <td className="px-4 py-4 text-slate-700">
                               {owner.successfulOrders}
                             </td>
 
-                            <td className="px-4 py-4 font-medium">
+                            <td className="px-4 py-4 font-semibold text-slate-800">
                               {money(owner.totalEarned)}
                             </td>
 
-                            <td className="px-4 py-4">
+                            <td className="px-4 py-4 text-slate-700">
                               {money(owner.totalReversed)}
                             </td>
 
-                            <td className="px-4 py-4 font-semibold text-green-700">
+                            <td className="px-4 py-4 font-bold text-emerald-700">
                               {money(owner.netReferralEarnings)}
                             </td>
 
-                            <td className="px-4 py-4">
+                            <td className="px-4 py-4 text-slate-700">
                               {money(owner.availableBalance)}
                             </td>
 
-                            <td className="px-4 py-4">
+                            <td className="px-4 py-4 text-slate-700">
                               {money(owner.pendingWithdrawalBalance)}
                             </td>
                           </tr>
@@ -660,7 +660,7 @@ export default function AdminReferralsPage() {
         {/* WITHDRAWALS TAB */}
         {activeTab === "withdrawals" && (
           <section className="space-y-5">
-            <div className="rounded-xl border border-brand-border bg-white p-4">
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
               <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                 <div className="relative">
                   <Search
@@ -685,7 +685,7 @@ export default function AdminReferralsPage() {
                     setWithdrawalStatus(event.target.value);
                     setWithdrawalPage(1);
                   }}
-                  className="rounded-lg border border-brand-border px-3 py-3 text-sm outline-none focus:border-brand-accent"
+                  className="rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm font-medium text-slate-700 shadow-sm outline-none focus:border-sky-500 focus:ring-4 focus:ring-sky-100"
                 >
                   <option value="pending">Pending withdrawals</option>
                   <option value="paid">Paid withdrawals</option>
@@ -699,7 +699,7 @@ export default function AdminReferralsPage() {
                     setWithdrawalRole(event.target.value);
                     setWithdrawalPage(1);
                   }}
-                  className="rounded-lg border border-brand-border px-3 py-3 text-sm outline-none focus:border-brand-accent"
+                  className="rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm font-medium text-slate-700 shadow-sm outline-none focus:border-sky-500 focus:ring-4 focus:ring-sky-100"
                 >
                   <option value="all">All account roles</option>
                   <option value="customer">Customers</option>
@@ -708,12 +708,12 @@ export default function AdminReferralsPage() {
               </div>
             </div>
 
-            <div className="overflow-hidden rounded-xl border border-brand-border bg-white">
-              <div className="border-b border-brand-border p-4">
-                <h2 className="font-bold text-brand-black">
+            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+              <div className="border-b border-slate-200 bg-slate-50/80 p-5">
+                <h2 className="text-base font-bold tracking-tight text-slate-900">
                   Withdrawal requests
                 </h2>
-                <p className="mt-1 text-xs text-brand-mid">
+                <p className="mt-1 text-xs font-medium text-slate-500">
                   {withdrawalPagination.total.toLocaleString("en-NG")} requests found
                 </p>
               </div>
@@ -730,71 +730,71 @@ export default function AdminReferralsPage() {
               ) : (
                 <>
                   <div className="overflow-x-auto">
-                    <table className="w-full min-w-[1150px] text-left text-sm">
-                      <thead className="bg-gray-50 text-xs uppercase text-brand-mid">
+                    <table className="w-full min-w-[1150px] text-left text-sm text-slate-700">
+                      <thead className="bg-slate-100 text-[11px] font-bold uppercase tracking-wider text-slate-600">
                         <tr>
-                          <th className="px-4 py-4">Account</th>
-                          <th className="px-4 py-4">Role</th>
-                          <th className="px-4 py-4">Amount</th>
-                          <th className="px-4 py-4">Bank details</th>
-                          <th className="px-4 py-4">Requested</th>
-                          <th className="px-4 py-4">Status</th>
-                          <th className="px-4 py-4">Payment reference</th>
-                          <th className="px-4 py-4">Action</th>
+                          <th className="px-4 py-4 text-slate-700">Account</th>
+                          <th className="px-4 py-4 text-slate-700">Role</th>
+                          <th className="px-4 py-4 text-slate-700">Amount</th>
+                          <th className="px-4 py-4 text-slate-700">Bank details</th>
+                          <th className="px-4 py-4 text-slate-700">Requested</th>
+                          <th className="px-4 py-4 text-slate-700">Status</th>
+                          <th className="px-4 py-4 text-slate-700">Payment reference</th>
+                          <th className="px-4 py-4 text-slate-700">Action</th>
                         </tr>
                       </thead>
 
-                      <tbody className="divide-y divide-brand-border">
+                      <tbody className="divide-y divide-slate-100">
                         {visibleWithdrawals.map((item) => (
-                          <tr key={item._id} className="hover:bg-gray-50">
-                            <td className="px-4 py-4">
-                              <p className="font-semibold text-brand-black">
+                          <tr key={item._id} className="transition-colors hover:bg-sky-50/50">
+                            <td className="px-4 py-4 text-slate-700">
+                              <p className="font-semibold text-slate-900">
                                 {getUserName(item.user)}
                               </p>
-                              <p className="mt-1 text-xs text-brand-mid">
+                              <p className="mt-1 text-xs font-medium text-slate-500">
                                 {getUserEmail(item.user)}
                               </p>
                             </td>
 
-                            <td className="px-4 py-4 capitalize">
+                            <td className="px-4 py-4 font-medium capitalize text-slate-700">
                               {item.userRole || "—"}
                             </td>
 
-                            <td className="px-4 py-4 font-bold text-brand-black">
+                            <td className="px-4 py-4 font-bold text-slate-900">
                               {money(item.amount)}
                             </td>
 
-                            <td className="px-4 py-4">
+                            <td className="px-4 py-4 text-slate-700">
                               <p className="font-semibold">
                                 {item.bankName}
                               </p>
                               <p className="mt-1">
                                 {item.accountNumber}
                               </p>
-                              <p className="mt-1 text-xs text-brand-mid">
+                              <p className="mt-1 text-xs font-medium text-slate-500">
                                 {item.accountName}
                               </p>
                             </td>
 
-                            <td className="px-4 py-4">
+                            <td className="px-4 py-4 text-slate-700">
                               {dateText(item.createdAt)}
                             </td>
 
-                            <td className="px-4 py-4">
+                            <td className="px-4 py-4 text-slate-700">
                               <StatusBadge status={item.status} />
                             </td>
 
-                            <td className="px-4 py-4">
+                            <td className="px-4 py-4 text-slate-700">
                               {item.paymentReference || "—"}
                             </td>
 
-                            <td className="px-4 py-4">
+                            <td className="px-4 py-4 text-slate-700">
                               {item.status === "pending" ? (
                                 <div className="flex flex-wrap gap-2">
                                   <button
                                     type="button"
                                     onClick={() => openPayModal(item)}
-                                    className="inline-flex items-center gap-1 rounded-lg bg-green-600 px-3 py-2 text-xs font-semibold text-white hover:bg-green-700"
+                                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-100"
                                   >
                                     <CheckCircle2 size={14} />
                                     Mark paid
@@ -803,14 +803,14 @@ export default function AdminReferralsPage() {
                                   <button
                                     type="button"
                                     onClick={() => openRejectModal(item)}
-                                    className="inline-flex items-center gap-1 rounded-lg bg-red-600 px-3 py-2 text-xs font-semibold text-white hover:bg-red-700"
+                                    className="inline-flex items-center gap-1.5 rounded-lg bg-rose-600 px-3 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-rose-700 focus:outline-none focus:ring-4 focus:ring-rose-100"
                                   >
                                     <XCircle size={14} />
                                     Reject
                                   </button>
                                 </div>
                               ) : (
-                                <span className="text-xs text-brand-mid">
+                                <span className="text-xs leading-5 text-slate-500">
                                   No action available
                                 </span>
                               )}
@@ -841,17 +841,17 @@ export default function AdminReferralsPage() {
 
       {/* ACTION MODAL */}
       {selectedWithdrawal && actionType && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-5 shadow-xl md:p-6">
-            <div className="mb-5 flex items-center justify-between">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-sm">
+          <div className="my-auto w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-5 text-slate-800 shadow-2xl md:p-7">
+            <div className="mb-5 flex items-start justify-between border-b border-slate-100 pb-4">
               <div>
-                <h2 className="text-lg font-bold text-brand-black">
+                <h2 className="text-xl font-extrabold text-slate-900">
                   {actionType === "pay"
                     ? "Confirm bank transfer"
                     : "Reject withdrawal"}
                 </h2>
 
-                <p className="mt-1 text-xs text-brand-mid">
+                <p className="mt-1 text-xs font-medium text-slate-500">
                   {getUserName(selectedWithdrawal.user)} ·{" "}
                   {money(selectedWithdrawal.amount)}
                 </p>
@@ -860,13 +860,13 @@ export default function AdminReferralsPage() {
               <button
                 type="button"
                 onClick={closeActionModal}
-                className="rounded-lg p-2 text-brand-mid hover:bg-gray-100"
+                className="rounded-xl p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
               >
                 <X size={20} />
               </button>
             </div>
 
-            <div className="mb-5 rounded-lg bg-gray-50 p-4 text-sm">
+            <div className="mb-5 space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
               <p>
                 <strong>Bank:</strong> {selectedWithdrawal.bankName}
               </p>
@@ -883,7 +883,7 @@ export default function AdminReferralsPage() {
             {actionType === "pay" ? (
               <form onSubmit={handlePaySubmit} className="space-y-4">
                 <div>
-                  <label className="mb-2 block text-sm font-semibold">
+                  <label className="mb-2 block text-sm font-bold text-slate-700">
                     Bank transfer reference *
                   </label>
 
@@ -894,12 +894,12 @@ export default function AdminReferralsPage() {
                       setPaymentReference(event.target.value)
                     }
                     placeholder="Enter the actual transfer reference"
-                    className="w-full rounded-lg border border-brand-border px-3 py-3 text-sm outline-none focus:border-brand-accent"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-800 shadow-sm outline-none placeholder:text-slate-400 focus:border-sky-500 focus:ring-4 focus:ring-sky-100"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm font-semibold">
+                  <label className="mb-2 block text-sm font-bold text-slate-700">
                     Admin note (optional)
                   </label>
 
@@ -908,11 +908,11 @@ export default function AdminReferralsPage() {
                     onChange={(event) => setAdminNote(event.target.value)}
                     rows={3}
                     placeholder="Add an internal note if necessary"
-                    className="w-full rounded-lg border border-brand-border px-3 py-3 text-sm outline-none focus:border-brand-accent"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-800 shadow-sm outline-none placeholder:text-slate-400 focus:border-sky-500 focus:ring-4 focus:ring-sky-100"
                   />
                 </div>
 
-                <p className="text-xs text-brand-mid">
+                <p className="text-xs leading-5 text-slate-500">
                   Only confirm this action after the bank transfer has
                   actually been completed. This will mark the withdrawal
                   as paid and finalize the reserved funds.
@@ -922,7 +922,7 @@ export default function AdminReferralsPage() {
                   <button
                     type="button"
                     onClick={closeActionModal}
-                    className="rounded-lg border border-brand-border px-4 py-2 text-sm font-semibold"
+                    className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50"
                   >
                     Cancel
                   </button>
@@ -930,7 +930,7 @@ export default function AdminReferralsPage() {
                   <button
                     type="submit"
                     disabled={markPaidMutation.isPending}
-                    className="rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                    className="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {markPaidMutation.isPending
                       ? "Processing..."
@@ -941,7 +941,7 @@ export default function AdminReferralsPage() {
             ) : (
               <form onSubmit={handleRejectSubmit} className="space-y-4">
                 <div>
-                  <label className="mb-2 block text-sm font-semibold">
+                  <label className="mb-2 block text-sm font-bold text-slate-700">
                     Reason for rejection *
                   </label>
 
@@ -953,11 +953,11 @@ export default function AdminReferralsPage() {
                     }
                     rows={4}
                     placeholder="Explain why this withdrawal is being rejected"
-                    className="w-full rounded-lg border border-brand-border px-3 py-3 text-sm outline-none focus:border-brand-accent"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-800 shadow-sm outline-none placeholder:text-slate-400 focus:border-sky-500 focus:ring-4 focus:ring-sky-100"
                   />
                 </div>
 
-                <p className="text-xs text-brand-mid">
+                <p className="text-xs leading-5 text-slate-500">
                   Rejecting this request will return the reserved amount
                   to the user's available wallet balance.
                 </p>
@@ -966,7 +966,7 @@ export default function AdminReferralsPage() {
                   <button
                     type="button"
                     onClick={closeActionModal}
-                    className="rounded-lg border border-brand-border px-4 py-2 text-sm font-semibold"
+                    className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50"
                   >
                     Cancel
                   </button>
@@ -974,7 +974,7 @@ export default function AdminReferralsPage() {
                   <button
                     type="submit"
                     disabled={rejectMutation.isPending}
-                    className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                    className="rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {rejectMutation.isPending
                       ? "Processing..."
@@ -1002,17 +1002,17 @@ function SummaryCard({
   icon: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-brand-border bg-white p-5">
+    <div className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-sky-200 hover:shadow-md">
       <div className="flex items-center justify-between">
-        <p className="text-sm font-medium text-brand-mid">{title}</p>
-        <span className="rounded-lg bg-gray-100 p-2 text-brand-black">
+        <p className="text-sm font-semibold text-slate-600">{title}</p>
+        <span className="rounded-xl bg-sky-50 p-3 text-sky-700 ring-1 ring-sky-100">
           {icon}
         </span>
       </div>
 
-      <p className="mt-4 text-xl font-bold text-brand-black">{value}</p>
+      <p className="mt-4 break-words text-2xl font-extrabold tracking-tight text-slate-900">{value}</p>
 
-      <p className="mt-2 text-xs text-brand-mid">{description}</p>
+      <p className="mt-2 text-xs leading-5 text-slate-500">{description}</p>
     </div>
   );
 }
@@ -1045,8 +1045,8 @@ function PaginationControls({
   onNext: () => void;
 }) {
   return (
-    <div className="flex flex-col items-center justify-between gap-3 border-t border-brand-border p-4 sm:flex-row">
-      <p className="text-xs text-brand-mid">
+    <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/70 p-4 sm:flex-row">
+      <p className="text-xs leading-5 text-slate-500">
         Page {pagination.page} of {Math.max(1, pagination.totalPages)} ·{" "}
         {pagination.total} records
       </p>
@@ -1056,7 +1056,7 @@ function PaginationControls({
           type="button"
           onClick={onPrevious}
           disabled={pagination.page <= 1}
-          className="inline-flex items-center gap-1 rounded-lg border border-brand-border px-3 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-xs font-bold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
         >
           <ArrowLeft size={14} />
           Previous
@@ -1069,7 +1069,7 @@ function PaginationControls({
             pagination.totalPages === 0 ||
             pagination.page >= pagination.totalPages
           }
-          className="inline-flex items-center gap-1 rounded-lg border border-brand-border px-3 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-xs font-bold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
         >
           Next
           <ArrowRight size={14} />
@@ -1081,7 +1081,7 @@ function PaginationControls({
 
 function LoadingState() {
   return (
-    <div className="flex items-center justify-center gap-3 p-12 text-sm text-brand-mid">
+    <div className="flex items-center justify-center gap-3 p-12 text-sm font-medium text-slate-500">
       <RefreshCw size={18} className="animate-spin" />
       Loading records...
     </div>
@@ -1090,7 +1090,7 @@ function LoadingState() {
 
 function EmptyState({ message }: { message: string }) {
   return (
-    <div className="p-12 text-center text-sm text-brand-mid">
+    <div className="p-12 text-center text-sm font-medium text-slate-500">
       {message}
     </div>
   );
@@ -1104,13 +1104,13 @@ function ErrorState({
   onRetry: () => void;
 }) {
   return (
-    <div className="flex flex-col items-center gap-3 p-10 text-center">
+    <div className="flex flex-col items-center gap-3 p-10 text-center text-slate-700">
       <p className="text-sm text-red-600">{message}</p>
 
       <button
         type="button"
         onClick={onRetry}
-        className="rounded-lg border border-brand-border px-4 py-2 text-sm font-semibold"
+        className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50"
       >
         Try again
       </button>
