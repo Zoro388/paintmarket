@@ -62,7 +62,7 @@
 //   onClose?: () => void;
 // }
 
-// const DELIVERY_FEE_PER_BUCKET = 5500;
+// const DELIVERY_FEE_PER_BUCKET = 7300;
 // const ABUJA_STATE = "FCT - Abuja";
 // const FREE_DELIVERY_MINIMUM = 50;
 
@@ -528,7 +528,7 @@ interface ModalProps {
   onClose?: () => void;
 }
 
-const DELIVERY_FEE_PER_BUCKET = 5500;
+const DELIVERY_FEE_PER_BUCKET = 7300;
 const ABUJA_STATE = "FCT - Abuja";
 const FREE_DELIVERY_MINIMUM = 50;
 

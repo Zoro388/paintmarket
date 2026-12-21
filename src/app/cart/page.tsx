@@ -91,7 +91,7 @@
 
 // const STEPS = ["Cart", "Delivery", "Confirm"];
 
-// const DELIVERY_FEE_PER_BUCKET = 5500;
+// const DELIVERY_FEE_PER_BUCKET = 7300;
 // const FREE_DELIVERY_MINIMUM = 50;
 // const ABUJA_STATE = "FCT - Abuja";
 
@@ -1616,7 +1616,7 @@ const NIGERIA_STATES = [
 
 const STEPS = ["Cart", "Delivery", "Confirm"];
 
-const DELIVERY_FEE_PER_BUCKET = 5500;
+const DELIVERY_FEE_PER_BUCKET = 7300;
 const FREE_DELIVERY_MINIMUM = 50;
 const ABUJA_STATE = "FCT - Abuja";
 
