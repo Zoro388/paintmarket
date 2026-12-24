@@ -115,7 +115,13 @@
 //   const router = useRouter();
 
 //   const [step, setStep] = useState(0);
-//   const [showPayModal, setShowPayModal] = useState(false);
+// const [showPayModal, setShowPayModal] = useState(false);
+
+// const [fulfilmentMethod, setFulfilmentMethod] =
+//   useState<"pickup" | "weighbill">("weighbill");
+
+// const [showReturnPolicy, setShowReturnPolicy] = useState(false);
+//   const [returnPolicyAccepted, setReturnPolicyAccepted] = useState(false);
 //   const [notes, setNotes] = useState("");
 
 //   // Controls the enlarged Wax Polish advert image.
@@ -269,7 +275,7 @@
 //     );
 //   };
 
-  
+
 //   /*
 //   |--------------------------------------------------------------------------
 //   | WAX POLISH PROMOTION
@@ -332,33 +338,31 @@
 //   );
 
 //   // Add the exact Wax Polish product when the customer clicks.
-//   const waxPolishMutation = useMutation({
-//     mutationFn: (payload: {
-//       productId: string;
-//       quantity: number;
-//       selectedColour: string;
-//     }) => apiAddToCart(payload),
+// const waxPolishMutation = useMutation({
+//   mutationFn: (payload: {
+//     productId: string;
+//     quantity: number;
+//     selectedColour: string;
+//   }) => apiAddToCart(payload),
 
-//     onSuccess: async () => {
-//       await qc.invalidateQueries({
-//         queryKey: ["cart-product"],
-//       });
+//   onSuccess: async () => {
+//     await qc.invalidateQueries({
+//       queryKey: ["cart-product"],
+//     });
 
-//       toast.success(
-//         "Wax Polish added to your cart! Continue shopping."
-//       );
+//     toast.success(
+//       "Wax Polish successfully added to your cart!"
+//     );
+//   },
 
-//       router.push("/shop");
-//     },
-
-//     onError: (err: any) => {
-//       toast.error(
-//         err?.response?.data?.message ||
-//           err?.message ||
-//           "Unable to add Wax Polish to your cart."
-//       );
-//     },
-//   });
+//   onError: (err: any) => {
+//     toast.error(
+//       err?.response?.data?.message ||
+//         err?.message ||
+//         "Unable to add Wax Polish to your cart."
+//     );
+//   },
+// });
 
 //   const handleAddWaxPolish = () => {
 //     if (waxPolishQuantityToAdd <= 0) {
@@ -511,31 +515,42 @@
 //   );
 
 //   // Abuja free delivery for 50 or more paint buckets.
-//   const isAbuja = delivery.state === ABUJA_STATE;
+// // Abuja free delivery for 50 or more paint buckets.
+// const isAbuja = delivery.state === ABUJA_STATE;
 
-//   const qualifiesForFreeDelivery =
-//     isAbuja && totalBuckets >= FREE_DELIVERY_MINIMUM;
+// const qualifiesForFreeDelivery =
+//   fulfilmentMethod === "weighbill" &&
+//   isAbuja &&
+//   totalBuckets >= FREE_DELIVERY_MINIMUM;
 
-//   // Tools do not attract per-bucket delivery fees.
-//   const deliveryFee = qualifiesForFreeDelivery
+// // Customer pickup attracts no delivery fee.
+// const deliveryFee =
+//   fulfilmentMethod === "pickup"
 //     ? 0
-//     : totalBuckets * DELIVERY_FEE_PER_BUCKET;
+//     : qualifiesForFreeDelivery
+//       ? 0
+//       : totalBuckets * DELIVERY_FEE_PER_BUCKET;
 
-//   const total = subtotal + deliveryFee;
+// const total = subtotal + deliveryFee;
 
-//   const canGoToDelivery = cart.length > 0;
+// const canGoToDelivery = cart.length > 0;
 
-//   const canGoToConfirm = Boolean(
-//     delivery.fullName.trim() &&
-//       delivery.phoneNumber.trim() &&
-//       delivery.deliveryAddress.trim() &&
-//       delivery.state &&
-//       delivery.city.trim() &&
-//       delivery.emailAddress.trim() &&
-//       /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
-//         delivery.emailAddress
+// const canGoToConfirm = Boolean(
+//   delivery.fullName.trim() &&
+//     delivery.phoneNumber.trim() &&
+//     (
+//       fulfilmentMethod === "pickup" ||
+//       (
+//         delivery.deliveryAddress.trim() &&
+//         delivery.state &&
+//         delivery.city.trim()
 //       )
-//   );
+//     ) &&
+//     delivery.emailAddress.trim() &&
+//     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
+//       delivery.emailAddress
+//     )
+// );
 
 //   const goNext = () => {
 //     if (step === 0 && !canGoToDelivery) {
@@ -997,9 +1012,7 @@
 //                   </div>
 //                 )}
 //               </div>
-//             )}
-
-//             {/* STEP 1 - Delivery */}
+//             )}            {/* STEP 1 - Delivery */}
 //             {step === 1 && (
 //               <div className="flex flex-col gap-5">
 //                 <div className="flex items-center gap-2.5">
@@ -1020,6 +1033,80 @@
 //                     </p>
 //                   </div>
 //                 </div>
+
+
+// {/* FULFILMENT METHOD */}
+// <div className="flex flex-col gap-3">
+//   <label className="text-brand-lt-gray text-sm font-semibold">
+//     How would you like to receive your order? *
+//   </label>
+
+//   <div className="grid sm:grid-cols-2 gap-3">
+//     <button
+//       type="button"
+//       onClick={() => setFulfilmentMethod("pickup")}
+//       className={`rounded-xl border p-4 text-left transition-all ${
+//         fulfilmentMethod === "pickup"
+//           ? "border-brand-accent bg-brand-accent/10 ring-1 ring-brand-accent"
+//           : "border-brand-border bg-brand-raised hover:border-brand-accent/50"
+//       }`}
+//     >
+//       <div className="flex items-center justify-between mb-2">
+//         <span className="text-white font-semibold">
+//           Customer Pickup
+//         </span>
+
+//         {fulfilmentMethod === "pickup" && (
+//           <span className="text-brand-accent text-xs font-bold">
+//             SELECTED
+//           </span>
+//         )}
+//       </div>
+
+//       <p className="text-brand-mid text-xs leading-relaxed">
+//         Place your order online and collect it from our company
+//         outlet after Paintdomain confirms that it is ready.
+//       </p>
+
+//       <p className="text-green-500 font-bold text-sm mt-3">
+//         No Logistics Fee
+//       </p>
+//     </button>
+
+//     <button
+//       type="button"
+//       onClick={() => setFulfilmentMethod("weighbill")}
+//       className={`rounded-xl border p-4 text-left transition-all ${
+//         fulfilmentMethod === "weighbill"
+//           ? "border-brand-accent bg-brand-accent/10 ring-1 ring-brand-accent"
+//           : "border-brand-border bg-brand-raised hover:border-brand-accent/50"
+//       }`}
+//     >
+//       <div className="flex items-center justify-between mb-2">
+//         <span className="text-white font-semibold">
+//           Weighbill Delivery
+//         </span>
+
+//         {fulfilmentMethod === "weighbill" && (
+//           <span className="text-brand-accent text-xs font-bold">
+//             SELECTED
+//           </span>
+//         )}
+//       </div>
+
+//       <p className="text-brand-mid text-xs leading-relaxed">
+//         Have your order sent to your preferred delivery location
+//         through our weighbill delivery process.
+//       </p>
+
+//       <p className="text-brand-accent font-bold text-sm mt-3">
+//         Delivery Fee Applies
+//       </p>
+//     </button>
+//   </div>
+// </div>
+
+
 
 //                 {/* Full Name + Phone */}
 //                 <div className="grid sm:grid-cols-2 gap-4">
@@ -1061,6 +1148,8 @@
 //                   </div>
 //                 </div>
 
+
+//                 {fulfilmentMethod === "weighbill" && (
 //                 <div className="flex flex-col gap-1.5">
 //                   <label className="text-brand-lt-gray text-xs font-medium">
 //                     Delivery Address *
@@ -1122,7 +1211,7 @@
 //                       className={inputCls}
 //                     />
 //                   </div>
-//                 </div>
+//                 </div> )}
 
 //                 <div className="flex flex-col gap-1.5">
 //                   <label className="text-brand-lt-gray text-xs font-medium">
@@ -1257,9 +1346,7 @@
 //                       );
 //                     })}
 //                   </div>
-//                 </div>
-
-//                 {/* Delivery To */}
+//                 </div>                {/* Delivery To */}
 //                 <div>
 //                   <p className="text-brand-accent text-xs font-semibold uppercase tracking-wider mb-3">
 //                     Delivery To
@@ -1361,6 +1448,63 @@
 //                     </div>
 //                   </div>
 //                 )}
+
+//                 {/* REQUIRED RETURN / REFUND POLICY ACCEPTANCE */}
+//                 <div className="mt-2 rounded-2xl border-2 border-brand-accent/60 bg-brand-raised p-5 sm:p-6 shadow-lg shadow-black/20">
+//                   <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+//                     <p className="text-white font-bold text-base sm:text-lg">
+//                       Before You Pay: Return &amp; Refund Policy
+//                     </p>
+//                     <span className="rounded-full border border-amber-400/40 bg-amber-400/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-300">
+//                       Required
+//                     </span>
+//                   </div>
+
+//                   <p className="text-brand-lt-gray text-sm leading-relaxed mb-4">
+//                     Please review Paintdomain&apos;s Return, Refund, Exchange and
+//                     Order Cancellation Policy. You must tick the checkbox below
+//                     before the Pay Now button becomes available.
+//                   </p>
+
+//                   <label className="flex items-start gap-3 rounded-xl border border-brand-border bg-brand-card p-4 cursor-pointer hover:border-brand-accent/60 transition-colors">
+//                     <input
+//                       type="checkbox"
+//                       checked={returnPolicyAccepted}
+//                       onChange={(e) => setReturnPolicyAccepted(e.target.checked)}
+//                       className="mt-0.5 h-5 w-5 shrink-0 accent-brand-accent cursor-pointer"
+//                       aria-label="Accept Paintdomain Return, Refund, Exchange and Order Cancellation Policy"
+//                     />
+//                     <span className="text-sm sm:text-base text-white font-medium leading-relaxed">
+//                       I have read, understood and agree to Paintdomain&apos;s
+//                       Return, Refund, Exchange and Order Cancellation Policy.
+//                     </span>
+//                   </label>
+
+//                   <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+//                     <span className="text-brand-mid">Want to read the terms first?</span>
+//                     <button
+//                       type="button"
+//                       onClick={() => setShowReturnPolicy(true)}
+//                       className="inline-flex items-center gap-1.5 font-bold text-brand-accent underline underline-offset-4 hover:text-brand-accent-lt"
+//                     >
+//                       Click here to read the full policy
+//                       <ArrowRight size={14} />
+//                     </button>
+//                   </div>
+
+//                   {!returnPolicyAccepted && (
+//                     <p className="mt-3 rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs sm:text-sm text-amber-300">
+//                       Please tick the checkbox above to enable the Pay Now button.
+//                     </p>
+//                   )}
+
+//                   {returnPolicyAccepted && (
+//                     <p className="mt-3 flex items-center gap-2 text-xs sm:text-sm text-green-400">
+//                       <span aria-hidden="true">✓</span>
+//                       Policy accepted. You can now proceed to payment.
+//                     </p>
+//                   )}
+//                 </div>
 //               </div>
 //             )}
 
@@ -1388,8 +1532,14 @@
 //               ) : (
 //                 <button
 //                   type="button"
-//                   onClick={() => setShowPayModal(true)}
-//                   disabled={!canGoToConfirm}
+//                   onClick={() => {
+//                     if (!returnPolicyAccepted) {
+//                       toast.error("Please accept the Return and Refund Policy before payment.");
+//                       return;
+//                     }
+//                     setShowPayModal(true);
+//                   }}
+//                   disabled={!canGoToConfirm || !returnPolicyAccepted}
 //                   className="flex items-center gap-2 bg-brand-accent text-brand-black font-semibold px-6 py-2.5 rounded-lg hover:bg-brand-accent-lt transition-all text-sm disabled:opacity-50 disabled:cursor-not-allowed"
 //                 >
 //                   Pay Now
@@ -1464,24 +1614,157 @@
 //             </div>
 //           </div>
 //         </div>
-//       </section>
+//       </section>      {/* RETURN / REFUND POLICY MODAL */}
+//       {showReturnPolicy && (
+//         <div
+//           className="fixed inset-0 z-[90] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5"
+//           role="dialog"
+//           aria-modal="true"
+//           aria-labelledby="return-policy-title"
+//           onClick={() => setShowReturnPolicy(false)}
+//         >
+//           <div
+//             className="w-full max-w-3xl max-h-[90vh] overflow-hidden rounded-2xl border border-brand-border bg-brand-card shadow-2xl flex flex-col"
+//             onClick={(e) => e.stopPropagation()}
+//           >
+//             <div className="flex items-start justify-between gap-4 p-5 sm:p-6 border-b border-brand-border">
+//               <div>
+//                 <p className="text-brand-accent text-[10px] font-bold uppercase tracking-[0.2em] mb-1">
+//                   PAINTDOMAIN
+//                 </p>
+//                 <h2 id="return-policy-title" className="text-white text-lg sm:text-xl font-bold">
+//                   Return, Refund, Exchange &amp; Order Cancellation Policy
+//                 </h2>
+//                 <p className="text-brand-mid text-xs mt-1">
+//                   Please read these terms before proceeding with payment.
+//                 </p>
+//               </div>
+//               <button
+//                 type="button"
+//                 onClick={() => setShowReturnPolicy(false)}
+//                 className="shrink-0 w-9 h-9 rounded-lg border border-brand-border text-brand-mid hover:text-white hover:bg-brand-raised"
+//                 aria-label="Close policy"
+//               >
+//                 ×
+//               </button>
+//             </div>
+
+//             <div className="overflow-y-auto p-5 sm:p-6 space-y-5 text-sm text-brand-lt-gray leading-relaxed">
+//               <p>
+//                 At Paintdomain, we are committed to providing quality paints,
+//                 painting materials, tools and related products, alongside a
+//                 reliable shopping experience. This policy explains the
+//                 conditions under which return, refund, exchange and order
+//                 cancellation requests may be considered.
+//               </p>
+
+//               <section>
+//                 <h3 className="text-white font-semibold mb-2">1. Order Confirmation and Acceptance</h3>
+//                 <p>Customers are responsible for reviewing product names, quantities, colours, sizes, specifications, prices and delivery details before payment. Once payment is completed, the order will be processed in accordance with Paintdomain&apos;s fulfilment procedures. Please contact Paintdomain immediately if you notice an error before dispatch. Orders may be reviewed where there are payment, stock availability or fulfilment concerns.</p>
+//               </section>
+
+//               <section>
+//                 <h3 className="text-white font-semibold mb-2">2. Return Policy</h3>
+//                 <p>Eligible change-of-mind return requests must be submitted within seven (7) calendar days of receiving the product. To qualify, the product must be unused, unopened, in its original packaging and condition, without damage, alteration or signs of use, and include all supplied accessories and components. Proof of purchase or a valid order reference is required.</p>
+//                 <p className="mt-2">Opened, used, partially used, mixed, tinted or specially prepared paint products are not eligible for change-of-mind returns. Products damaged through customer handling, storage, misuse or negligence do not qualify for change-of-mind returns. All returns require approval before the product is sent back. Paintdomain may inspect returned products before approving a return, exchange or refund.</p>
+//               </section>
+
+//               <section>
+//                 <h3 className="text-white font-semibold mb-2">3. Damaged, Defective or Incorrect Products</h3>
+//                 <p>Customers should notify Paintdomain as soon as possible, preferably within forty-eight (48) hours of delivery, if a product is damaged, defective or incorrect. Customers may be asked to provide an order reference, clear photographs or videos, a description of the issue and other reasonable information needed to assess the complaint.</p>
+//                 <p className="mt-2">Where Paintdomain confirms that a product was damaged before delivery, defective or supplied incorrectly due to Paintdomain&apos;s error, the customer may qualify for a replacement, exchange for the correct product where available, or refund where replacement or exchange is unavailable or otherwise appropriate. Paintdomain will bear reasonable return or replacement delivery costs where the issue is attributable to Paintdomain. Customers should retain the affected product and packaging until instructions are provided.</p>
+//                 <p className="mt-2">The 48-hour period helps Paintdomain investigate delivery issues promptly. It does not remove consumer rights relating to defects or issues that could not reasonably have been discovered within that period.</p>
+//               </section>
+
+//               <section>
+//                 <h3 className="text-white font-semibold mb-2">4. Refund Policy</h3>
+//                 <p>Refunds may be considered for approved returns, incorrect or defective products where a refund is the appropriate resolution, paid orders Paintdomain cannot fulfil, eligible cancellations, or where required by applicable law. Approved refunds will generally be made through the original payment method where supported.</p>
+//                 <p className="mt-2">Refund processing may take approximately seven (7) to fourteen (14) business days after approval, depending on the payment provider and the customer&apos;s financial institution. Delivery charges are generally non-refundable for change-of-mind returns. Where a refund results from an error attributable to Paintdomain, delivery charges paid for the affected order will be considered for reimbursement. Partial refunds will be limited to the eligible item or affected portion of the order, including any applicable delivery adjustment. Customers will be notified when a refund has been approved and processed.</p>
+//               </section>
+
+//               <section>
+//                 <h3 className="text-white font-semibold mb-2">5. Product Exchanges</h3>
+//                 <p>Exchanges are subject to approval and product availability. They may be considered for incorrect, damaged or defective products, or eligible unopened and unused products. Requests to exchange paint for a different colour or specification will only be considered where the paint remains unopened, unused and in its original condition. Opened, mixed, tinted or specially prepared paint cannot be exchanged simply because the customer changes their mind.</p>
+//                 <p className="mt-2">Where an exchange involves a price difference, the customer may be required to pay the outstanding balance. If the replacement costs less, the difference may be refunded or otherwise settled as agreed with Paintdomain.</p>
+//               </section>
+
+//               <section>
+//                 <h3 className="text-white font-semibold mb-2">6. Order Cancellation</h3>
+//                 <p>Customers should contact Paintdomain as soon as possible to request cancellation. Requests received before an order has been processed, prepared or dispatched may be considered for cancellation and refund. Once an order has been processed, prepared, dispatched or handed over for delivery, cancellation may no longer be possible.</p>
+//                 <p className="mt-2">Made-to-order, mixed, tinted or specially prepared products may not qualify for cancellation once preparation or production has commenced, except where required by law or agreed otherwise by Paintdomain. If Paintdomain cancels a paid order because it cannot fulfil it, the customer will be entitled to an appropriate refund.</p>
+//               </section>
+
+//               <section>
+//                 <h3 className="text-white font-semibold mb-2">7. Non-Returnable and Non-Exchangeable Products</h3>
+//                 <p>Unless required by law or approved by Paintdomain, change-of-mind returns and exchanges do not apply to opened or partially used paint, mixed, tinted or specially prepared paint, products prepared specifically to a customer&apos;s requirements, products damaged through customer misuse, negligence or improper storage, products returned without original packaging or essential components where this affects resale condition, or products showing signs of use or alteration.</p>
+//                 <p className="mt-2">These exclusions do not prevent a valid claim where a product is defective, incorrectly supplied or otherwise covered by applicable consumer protection rights.</p>
+//               </section>
+
+//               <section>
+//                 <h3 className="text-white font-semibold mb-2">8. Delivery and Return Shipping</h3>
+//                 <p>Customers must follow Paintdomain&apos;s instructions when returning an approved product and must not send products to an address without first receiving return instructions. For approved change-of-mind returns, the customer will generally bear the return shipping cost. Where a return is necessary because Paintdomain supplied an incorrect, damaged or defective product, Paintdomain will bear reasonable return or replacement delivery costs. Returned products must be packaged properly to prevent further damage during transportation.</p>
+//               </section>              <section>
+//                 <h3 className="text-white font-semibold mb-2">9. How to Request a Return, Refund or Exchange</h3>
+//                 <p>Contact Paintdomain through its official customer support channels and provide your full name, order number or transaction reference, product name and quantity, reason for the request, and relevant photographs or videos where applicable. Paintdomain will review the request and communicate the next steps. Do not send products back before receiving return instructions.</p>
+//               </section>
+
+//               <section>
+//                 <h3 className="text-white font-semibold mb-2">10. Consumer Rights</h3>
+//                 <p>Paintdomain reserves the right to assess each request based on the circumstances and this policy. Nothing in this policy is intended to exclude, restrict or override consumer rights or legal protections available under applicable laws and regulations in Nigeria. Where any provision conflicts with applicable consumer protection law, the relevant legal requirements will prevail.</p>
+//               </section>
+
+//               <section>
+//                 <h3 className="text-white font-semibold mb-2">11. Policy Updates</h3>
+//                 <p>Paintdomain may review and update this policy to reflect changes in its operations, products, services or applicable legal requirements. Updated policies will be published on the Paintdomain website with their effective date. The policy presented to the customer at checkout will form the basis of the customer&apos;s acceptance, subject to applicable law.</p>
+//               </section>
+
+//               <section>
+//                 <h3 className="text-white font-semibold mb-2">12. Customer Acknowledgement and Consent</h3>
+//                 <p>By ticking the acceptance checkbox before proceeding to payment, the customer confirms that they have read and understood this policy; understand the conditions for returns, exchanges and refunds; understand that opened, used, mixed, tinted or specially prepared paint is generally not eligible for change-of-mind returns; have reviewed their order details; and agree to proceed with payment subject to these terms. Acceptance does not remove consumer rights protected by applicable law.</p>
+//               </section>
+
+//               <p className="border-t border-brand-border pt-4 text-brand-accent font-semibold">
+//                 PAINTDOMAIN — Quality Products. Reliable Service. Customer Satisfaction.
+//               </p>
+//             </div>
+
+//             <div className="p-4 sm:px-6 border-t border-brand-border flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
+//               <button
+//                 type="button"
+//                 onClick={() => setShowReturnPolicy(false)}
+//                 className="px-4 py-2.5 rounded-lg border border-brand-border text-brand-mid hover:text-white text-sm font-medium"
+//               >
+//                 Close
+//               </button>
+//               <button
+//                 type="button"
+//                 onClick={() => setShowReturnPolicy(false)}
+//                 className="px-5 py-2.5 rounded-lg bg-brand-accent text-brand-black hover:bg-brand-accent-lt text-sm font-bold"
+//               >
+//                 Back to Checkout
+//               </button>
+//             </div>
+//           </div>
+//         </div>
+//       )}
 
 //       {/* Payment Modal */}
 //       {showPayModal && (
 //         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
 //           <Modal
-//             customerInfo={{
-//               fullName: delivery.fullName,
-//               phoneNumber: delivery.phoneNumber,
-//               emailAddress: delivery.emailAddress,
-//               deliveryAddress: delivery.deliveryAddress,
-//               state: delivery.state,
-//               city: delivery.city,
-//               notes: notes,
-//             }}
-//             cartItems={cart}
-//             onClose={() => setShowPayModal(false)}
-//           />
+//   customerInfo={{
+//     fullName: delivery.fullName,
+//     phoneNumber: delivery.phoneNumber,
+//     emailAddress: delivery.emailAddress,
+//     deliveryAddress: delivery.deliveryAddress,
+//     state: delivery.state,
+//     city: delivery.city,
+//     notes: notes,
+//   }}
+//   cartItems={cart}
+//   fulfilmentMethod={fulfilmentMethod}
+//   onClose={() => setShowPayModal(false)}
+// />
 //         </div>
 //       )}
 
@@ -1524,10 +1807,10 @@
 // }
 
 
+
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
 import {
   useMutation,
   useQuery,
@@ -1637,10 +1920,12 @@ const inputCls =
   "w-full bg-brand-raised border border-brand-border text-white placeholder-brand-subtle px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:border-brand-accent/60 transition-all";
 
 export default function CartPage() {
-  const router = useRouter();
-
   const [step, setStep] = useState(0);
   const [showPayModal, setShowPayModal] = useState(false);
+
+  const [fulfilmentMethod, setFulfilmentMethod] =
+    useState<"pickup" | "weighbill">("weighbill");
+
   const [showReturnPolicy, setShowReturnPolicy] = useState(false);
   const [returnPolicyAccepted, setReturnPolicyAccepted] = useState(false);
   const [notes, setNotes] = useState("");
@@ -1796,7 +2081,6 @@ export default function CartPage() {
     );
   };
 
-
   /*
   |--------------------------------------------------------------------------
   | WAX POLISH PROMOTION
@@ -1859,31 +2143,31 @@ export default function CartPage() {
   );
 
   // Add the exact Wax Polish product when the customer clicks.
-const waxPolishMutation = useMutation({
-  mutationFn: (payload: {
-    productId: string;
-    quantity: number;
-    selectedColour: string;
-  }) => apiAddToCart(payload),
+  const waxPolishMutation = useMutation({
+    mutationFn: (payload: {
+      productId: string;
+      quantity: number;
+      selectedColour: string;
+    }) => apiAddToCart(payload),
 
-  onSuccess: async () => {
-    await qc.invalidateQueries({
-      queryKey: ["cart-product"],
-    });
+    onSuccess: async () => {
+      await qc.invalidateQueries({
+        queryKey: ["cart-product"],
+      });
 
-    toast.success(
-      "Wax Polish successfully added to your cart!"
-    );
-  },
+      toast.success(
+        "Wax Polish successfully added to your cart!"
+      );
+    },
 
-  onError: (err: any) => {
-    toast.error(
-      err?.response?.data?.message ||
-        err?.message ||
-        "Unable to add Wax Polish to your cart."
-    );
-  },
-});
+    onError: (err: any) => {
+      toast.error(
+        err?.response?.data?.message ||
+          err?.message ||
+          "Unable to add Wax Polish to your cart."
+      );
+    },
+  });
 
   const handleAddWaxPolish = () => {
     if (waxPolishQuantityToAdd <= 0) {
@@ -2039,12 +2323,17 @@ const waxPolishMutation = useMutation({
   const isAbuja = delivery.state === ABUJA_STATE;
 
   const qualifiesForFreeDelivery =
-    isAbuja && totalBuckets >= FREE_DELIVERY_MINIMUM;
+    fulfilmentMethod === "weighbill" &&
+    isAbuja &&
+    totalBuckets >= FREE_DELIVERY_MINIMUM;
 
-  // Tools do not attract per-bucket delivery fees.
-  const deliveryFee = qualifiesForFreeDelivery
-    ? 0
-    : totalBuckets * DELIVERY_FEE_PER_BUCKET;
+  // Customer pickup attracts no delivery fee.
+  const deliveryFee =
+    fulfilmentMethod === "pickup"
+      ? 0
+      : qualifiesForFreeDelivery
+        ? 0
+        : totalBuckets * DELIVERY_FEE_PER_BUCKET;
 
   const total = subtotal + deliveryFee;
 
@@ -2053,9 +2342,14 @@ const waxPolishMutation = useMutation({
   const canGoToConfirm = Boolean(
     delivery.fullName.trim() &&
       delivery.phoneNumber.trim() &&
-      delivery.deliveryAddress.trim() &&
-      delivery.state &&
-      delivery.city.trim() &&
+      (
+        fulfilmentMethod === "pickup" ||
+        (
+          delivery.deliveryAddress.trim() &&
+          delivery.state &&
+          delivery.city.trim()
+        )
+      ) &&
       delivery.emailAddress.trim() &&
       /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
         delivery.emailAddress
@@ -2069,7 +2363,7 @@ const waxPolishMutation = useMutation({
     }
 
     if (step === 1 && !canGoToConfirm) {
-      toast.error("Please fill in all delivery fields");
+      toast.error("Please fill in all required fields");
       return;
     }
 
@@ -2522,7 +2816,9 @@ const waxPolishMutation = useMutation({
                   </div>
                 )}
               </div>
-            )}            {/* STEP 1 - Delivery */}
+            )}
+
+            {/* STEP 1 - Delivery / Pickup */}
             {step === 1 && (
               <div className="flex flex-col gap-5">
                 <div className="flex items-center gap-2.5">
@@ -2535,12 +2831,83 @@ const waxPolishMutation = useMutation({
 
                   <div>
                     <h2 className="font-display text-xl font-bold text-white">
-                      Delivery Details
+                      Order Fulfilment Details
                     </h2>
 
                     <p className="text-brand-mid text-xs mt-0.5">
-                      Where should we deliver your order?
+                      Choose how you would like to receive your order.
                     </p>
+                  </div>
+                </div>
+
+                {/* FULFILMENT METHOD */}
+                <div className="flex flex-col gap-3">
+                  <label className="text-brand-lt-gray text-sm font-semibold">
+                    How would you like to receive your order? *
+                  </label>
+
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setFulfilmentMethod("pickup")}
+                      className={`rounded-xl border p-4 text-left transition-all ${
+                        fulfilmentMethod === "pickup"
+                          ? "border-brand-accent bg-brand-accent/10 ring-1 ring-brand-accent"
+                          : "border-brand-border bg-brand-raised hover:border-brand-accent/50"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-white font-semibold">
+                          Customer Pickup
+                        </span>
+
+                        {fulfilmentMethod === "pickup" && (
+                          <span className="text-brand-accent text-xs font-bold">
+                            SELECTED
+                          </span>
+                        )}
+                      </div>
+
+                      <p className="text-brand-mid text-xs leading-relaxed">
+                        Place your order online and collect it from our company
+                        outlet after Paintdomain confirms that it is ready.
+                      </p>
+
+                      <p className="text-green-500 font-bold text-sm mt-3">
+                        No Logistics Fee
+                      </p>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setFulfilmentMethod("weighbill")}
+                      className={`rounded-xl border p-4 text-left transition-all ${
+                        fulfilmentMethod === "weighbill"
+                          ? "border-brand-accent bg-brand-accent/10 ring-1 ring-brand-accent"
+                          : "border-brand-border bg-brand-raised hover:border-brand-accent/50"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-white font-semibold">
+                          Weighbill Delivery
+                        </span>
+
+                        {fulfilmentMethod === "weighbill" && (
+                          <span className="text-brand-accent text-xs font-bold">
+                            SELECTED
+                          </span>
+                        )}
+                      </div>
+
+                      <p className="text-brand-mid text-xs leading-relaxed">
+                        Have your order sent to your preferred delivery location
+                        through our weighbill delivery process.
+                      </p>
+
+                      <p className="text-brand-accent font-bold text-sm mt-3">
+                        Delivery Fee Applies
+                      </p>
+                    </button>
                   </div>
                 </div>
 
@@ -2584,69 +2951,75 @@ const waxPolishMutation = useMutation({
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-brand-lt-gray text-xs font-medium">
-                    Delivery Address *
-                  </label>
+                {/* DELIVERY ADDRESS FIELDS - ONLY FOR WEIGHBILL */}
+                {fulfilmentMethod === "weighbill" && (
+                  <>
+                    <div className="flex flex-col gap-1.5">
+                      <label className="text-brand-lt-gray text-xs font-medium">
+                        Delivery Address *
+                      </label>
 
-                  <input
-                    value={delivery.deliveryAddress}
-                    onChange={(e) =>
-                      setDelivery((p) => ({
-                        ...p,
-                        deliveryAddress: e.target.value,
-                      }))
-                    }
-                    placeholder="House number, street name, area"
-                    className={inputCls}
-                  />
-                </div>
+                      <input
+                        value={delivery.deliveryAddress}
+                        onChange={(e) =>
+                          setDelivery((p) => ({
+                            ...p,
+                            deliveryAddress: e.target.value,
+                          }))
+                        }
+                        placeholder="House number, street name, area"
+                        className={inputCls}
+                      />
+                    </div>
 
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div className="flex flex-col gap-1.5">
-                    <label className="text-brand-lt-gray text-xs font-medium">
-                      State *
-                    </label>
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <div className="flex flex-col gap-1.5">
+                        <label className="text-brand-lt-gray text-xs font-medium">
+                          State *
+                        </label>
 
-                    <select
-                      value={delivery.state}
-                      onChange={(e) =>
-                        setDelivery((p) => ({
-                          ...p,
-                          state: e.target.value,
-                        }))
-                      }
-                      className={`${inputCls} cursor-pointer`}
-                    >
-                      <option value="">Select state</option>
+                        <select
+                          value={delivery.state}
+                          onChange={(e) =>
+                            setDelivery((p) => ({
+                              ...p,
+                              state: e.target.value,
+                            }))
+                          }
+                          className={`${inputCls} cursor-pointer`}
+                        >
+                          <option value="">Select state</option>
 
-                      {NIGERIA_STATES.map((s) => (
-                        <option key={s} value={s}>
-                          {s}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                          {NIGERIA_STATES.map((s) => (
+                            <option key={s} value={s}>
+                              {s}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
 
-                  <div className="flex flex-col gap-1.5">
-                    <label className="text-brand-lt-gray text-xs font-medium">
-                      City *
-                    </label>
+                      <div className="flex flex-col gap-1.5">
+                        <label className="text-brand-lt-gray text-xs font-medium">
+                          City *
+                        </label>
 
-                    <input
-                      value={delivery.city}
-                      onChange={(e) =>
-                        setDelivery((p) => ({
-                          ...p,
-                          city: e.target.value,
-                        }))
-                      }
-                      placeholder="e.g. Lekki, Wuse II..."
-                      className={inputCls}
-                    />
-                  </div>
-                </div>
+                        <input
+                          value={delivery.city}
+                          onChange={(e) =>
+                            setDelivery((p) => ({
+                              ...p,
+                              city: e.target.value,
+                            }))
+                          }
+                          placeholder="e.g. Lekki, Wuse II..."
+                          className={inputCls}
+                        />
+                      </div>
+                    </div>
+                  </>
+                )}
 
+                {/* EMAIL */}
                 <div className="flex flex-col gap-1.5">
                   <label className="text-brand-lt-gray text-xs font-medium">
                     Email Address *
@@ -2673,6 +3046,7 @@ const waxPolishMutation = useMutation({
                   </div>
                 </div>
 
+                {/* ORDER NOTES */}
                 <div className="flex flex-col gap-1.5">
                   <label className="text-brand-lt-gray text-xs font-medium">
                     Order Notes (optional)
@@ -2682,10 +3056,24 @@ const waxPolishMutation = useMutation({
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     rows={3}
-                    placeholder="Delivery instructions, special handling, etc."
+                    placeholder="Special instructions or information about your order..."
                     className={`${inputCls} resize-none`}
                   />
                 </div>
+
+                {fulfilmentMethod === "pickup" && (
+                  <div className="rounded-xl border border-green-500/30 bg-green-500/10 p-4">
+                    <p className="text-green-400 font-semibold text-sm mb-1">
+                      Customer Pickup Selected
+                    </p>
+
+                    <p className="text-brand-lt-gray text-xs leading-relaxed">
+                      You will not be charged a logistics fee. After your order
+                      is confirmed and prepared, Paintdomain will notify you
+                      when it is ready for collection at the company outlet.
+                    </p>
+                  </div>
+                )}
               </div>
             )}
 
@@ -2780,29 +3168,65 @@ const waxPolishMutation = useMutation({
                       );
                     })}
                   </div>
-                </div>                {/* Delivery To */}
+                </div>
+
+                {/* FULFILMENT DETAILS */}
                 <div>
                   <p className="text-brand-accent text-xs font-semibold uppercase tracking-wider mb-3">
-                    Delivery To
+                    Order Fulfilment
                   </p>
 
-                  <div className="bg-brand-raised border border-brand-border rounded-lg p-4 text-sm flex flex-col gap-1">
-                    <p className="text-white font-medium">
-                      {delivery.fullName}
-                    </p>
+                  <div className="bg-brand-raised border border-brand-border rounded-lg p-4 text-sm flex flex-col gap-2">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-brand-mid text-xs">
+                        Fulfilment Method
+                      </span>
 
-                    <p className="text-brand-mid text-xs">
-                      {delivery.phoneNumber} ·{" "}
-                      {delivery.emailAddress}
-                    </p>
+                      <span className="text-white font-semibold">
+                        {fulfilmentMethod === "pickup"
+                          ? "Customer Pickup"
+                          : "Weighbill Delivery"}
+                      </span>
+                    </div>
 
-                    <p className="text-brand-mid text-xs">
-                      {delivery.deliveryAddress}
-                    </p>
+                    <div className="border-t border-brand-border pt-2">
+                      <p className="text-white font-medium">
+                        {delivery.fullName}
+                      </p>
 
-                    <p className="text-brand-mid text-xs">
-                      {delivery.city}, {delivery.state}
-                    </p>
+                      <p className="text-brand-mid text-xs mt-1">
+                        {delivery.phoneNumber} ·{" "}
+                        {delivery.emailAddress}
+                      </p>
+                    </div>
+
+                    {fulfilmentMethod === "pickup" ? (
+                      <div className="mt-2 rounded-lg border border-green-500/30 bg-green-500/10 p-3">
+                        <p className="text-green-400 font-semibold text-sm">
+                          Collect from Paintdomain Outlet
+                        </p>
+
+                        <p className="text-brand-lt-gray text-xs mt-1 leading-relaxed">
+                          Your order will be prepared for collection. Please
+                          wait for Paintdomain to confirm that your order is
+                          ready before coming to the outlet.
+                        </p>
+
+                        <p className="text-green-400 text-xs font-bold mt-2">
+                          No logistics fee will be charged.
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="mt-1">
+                        <p className="text-brand-mid text-xs">
+                          {delivery.deliveryAddress}
+                        </p>
+
+                        <p className="text-brand-mid text-xs">
+                          {delivery.city}, {delivery.state}
+                        </p>
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -2840,11 +3264,14 @@ const waxPolishMutation = useMutation({
 
                   <div className="flex justify-between text-sm">
                     <span className="text-brand-mid">
-                      Delivery Fee
+                      {fulfilmentMethod === "pickup"
+                        ? "Logistics Fee"
+                        : "Delivery Fee"}
                     </span>
 
                     <span className="text-white">
-                      {qualifiesForFreeDelivery ? (
+                      {fulfilmentMethod === "pickup" ||
+                      qualifiesForFreeDelivery ? (
                         <span className="text-green-500 font-bold">
                           FREE
                         </span>
@@ -2854,11 +3281,18 @@ const waxPolishMutation = useMutation({
                     </span>
                   </div>
 
-                  {qualifiesForFreeDelivery && (
+                  {fulfilmentMethod === "pickup" && (
                     <p className="text-green-500 text-xs">
-                      Your order qualifies for free delivery in Abuja.
+                      Customer pickup selected. No logistics fee applies.
                     </p>
                   )}
+
+                  {fulfilmentMethod === "weighbill" &&
+                    qualifiesForFreeDelivery && (
+                      <p className="text-green-500 text-xs">
+                        Your order qualifies for free delivery in Abuja.
+                      </p>
+                    )}
 
                   <div className="flex justify-between border-t border-brand-border pt-2 mt-1">
                     <span className="text-white font-semibold">
@@ -2889,6 +3323,7 @@ const waxPolishMutation = useMutation({
                     <p className="text-white font-bold text-base sm:text-lg">
                       Before You Pay: Return &amp; Refund Policy
                     </p>
+
                     <span className="rounded-full border border-amber-400/40 bg-amber-400/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-300">
                       Required
                     </span>
@@ -2908,6 +3343,7 @@ const waxPolishMutation = useMutation({
                       className="mt-0.5 h-5 w-5 shrink-0 accent-brand-accent cursor-pointer"
                       aria-label="Accept Paintdomain Return, Refund, Exchange and Order Cancellation Policy"
                     />
+
                     <span className="text-sm sm:text-base text-white font-medium leading-relaxed">
                       I have read, understood and agree to Paintdomain&apos;s
                       Return, Refund, Exchange and Order Cancellation Policy.
@@ -2915,7 +3351,10 @@ const waxPolishMutation = useMutation({
                   </label>
 
                   <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-                    <span className="text-brand-mid">Want to read the terms first?</span>
+                    <span className="text-brand-mid">
+                      Want to read the terms first?
+                    </span>
+
                     <button
                       type="button"
                       onClick={() => setShowReturnPolicy(true)}
@@ -2968,9 +3407,12 @@ const waxPolishMutation = useMutation({
                   type="button"
                   onClick={() => {
                     if (!returnPolicyAccepted) {
-                      toast.error("Please accept the Return and Refund Policy before payment.");
+                      toast.error(
+                        "Please accept the Return and Refund Policy before payment."
+                      );
                       return;
                     }
+
                     setShowPayModal(true);
                   }}
                   disabled={!canGoToConfirm || !returnPolicyAccepted}
@@ -3020,7 +3462,8 @@ const waxPolishMutation = useMutation({
                 </span>
 
                 <span className="text-white font-medium">
-                  {qualifiesForFreeDelivery ? (
+                  {fulfilmentMethod === "pickup" ||
+                  qualifiesForFreeDelivery ? (
                     <span className="text-green-500 font-bold">
                       FREE
                     </span>
@@ -3030,11 +3473,18 @@ const waxPolishMutation = useMutation({
                 </span>
               </div>
 
-              {qualifiesForFreeDelivery && (
+              {fulfilmentMethod === "pickup" && (
                 <p className="text-green-500 text-xs">
-                  Abuja free delivery applied.
+                  Customer pickup selected. No logistics fee.
                 </p>
               )}
+
+              {fulfilmentMethod === "weighbill" &&
+                qualifiesForFreeDelivery && (
+                  <p className="text-green-500 text-xs">
+                    Abuja free delivery applied.
+                  </p>
+                )}
             </div>
 
             <div className="flex items-center justify-between">
@@ -3048,7 +3498,9 @@ const waxPolishMutation = useMutation({
             </div>
           </div>
         </div>
-      </section>      {/* RETURN / REFUND POLICY MODAL */}
+      </section>
+
+      {/* RETURN / REFUND POLICY MODAL */}
       {showReturnPolicy && (
         <div
           className="fixed inset-0 z-[90] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5"
@@ -3066,13 +3518,16 @@ const waxPolishMutation = useMutation({
                 <p className="text-brand-accent text-[10px] font-bold uppercase tracking-[0.2em] mb-1">
                   PAINTDOMAIN
                 </p>
+
                 <h2 id="return-policy-title" className="text-white text-lg sm:text-xl font-bold">
                   Return, Refund, Exchange &amp; Order Cancellation Policy
                 </h2>
+
                 <p className="text-brand-mid text-xs mt-1">
                   Please read these terms before proceeding with payment.
                 </p>
               </div>
+
               <button
                 type="button"
                 onClick={() => setShowReturnPolicy(false)}
@@ -3094,67 +3549,225 @@ const waxPolishMutation = useMutation({
 
               <section>
                 <h3 className="text-white font-semibold mb-2">1. Order Confirmation and Acceptance</h3>
-                <p>Customers are responsible for reviewing product names, quantities, colours, sizes, specifications, prices and delivery details before payment. Once payment is completed, the order will be processed in accordance with Paintdomain&apos;s fulfilment procedures. Please contact Paintdomain immediately if you notice an error before dispatch. Orders may be reviewed where there are payment, stock availability or fulfilment concerns.</p>
+                <p>
+                  Customers are responsible for reviewing product names,
+                  quantities, colours, sizes, specifications, prices and
+                  delivery details before payment. Once payment is completed,
+                  the order will be processed in accordance with Paintdomain&apos;s
+                  fulfilment procedures. Please contact Paintdomain immediately
+                  if you notice an error before dispatch. Orders may be reviewed
+                  where there are payment, stock availability or fulfilment
+                  concerns.
+                </p>
               </section>
 
               <section>
                 <h3 className="text-white font-semibold mb-2">2. Return Policy</h3>
-                <p>Eligible change-of-mind return requests must be submitted within seven (7) calendar days of receiving the product. To qualify, the product must be unused, unopened, in its original packaging and condition, without damage, alteration or signs of use, and include all supplied accessories and components. Proof of purchase or a valid order reference is required.</p>
-                <p className="mt-2">Opened, used, partially used, mixed, tinted or specially prepared paint products are not eligible for change-of-mind returns. Products damaged through customer handling, storage, misuse or negligence do not qualify for change-of-mind returns. All returns require approval before the product is sent back. Paintdomain may inspect returned products before approving a return, exchange or refund.</p>
+                <p>
+                  Eligible change-of-mind return requests must be submitted
+                  within seven (7) calendar days of receiving the product. To
+                  qualify, the product must be unused, unopened, in its original
+                  packaging and condition, without damage, alteration or signs
+                  of use, and include all supplied accessories and components.
+                  Proof of purchase or a valid order reference is required.
+                </p>
+
+                <p className="mt-2">
+                  Opened, used, partially used, mixed, tinted or specially
+                  prepared paint products are not eligible for change-of-mind
+                  returns. Products damaged through customer handling, storage,
+                  misuse or negligence do not qualify for change-of-mind returns.
+                  All returns require approval before the product is sent back.
+                  Paintdomain may inspect returned products before approving a
+                  return, exchange or refund.
+                </p>
               </section>
 
               <section>
                 <h3 className="text-white font-semibold mb-2">3. Damaged, Defective or Incorrect Products</h3>
-                <p>Customers should notify Paintdomain as soon as possible, preferably within forty-eight (48) hours of delivery, if a product is damaged, defective or incorrect. Customers may be asked to provide an order reference, clear photographs or videos, a description of the issue and other reasonable information needed to assess the complaint.</p>
-                <p className="mt-2">Where Paintdomain confirms that a product was damaged before delivery, defective or supplied incorrectly due to Paintdomain&apos;s error, the customer may qualify for a replacement, exchange for the correct product where available, or refund where replacement or exchange is unavailable or otherwise appropriate. Paintdomain will bear reasonable return or replacement delivery costs where the issue is attributable to Paintdomain. Customers should retain the affected product and packaging until instructions are provided.</p>
-                <p className="mt-2">The 48-hour period helps Paintdomain investigate delivery issues promptly. It does not remove consumer rights relating to defects or issues that could not reasonably have been discovered within that period.</p>
+                <p>
+                  Customers should notify Paintdomain as soon as possible,
+                  preferably within forty-eight (48) hours of delivery, if a
+                  product is damaged, defective or incorrect. Customers may be
+                  asked to provide an order reference, clear photographs or
+                  videos, a description of the issue and other reasonable
+                  information needed to assess the complaint.
+                </p>
+
+                <p className="mt-2">
+                  Where Paintdomain confirms that a product was damaged before
+                  delivery, defective or supplied incorrectly due to
+                  Paintdomain&apos;s error, the customer may qualify for a
+                  replacement, exchange for the correct product where available,
+                  or refund where replacement or exchange is unavailable or
+                  otherwise appropriate. Paintdomain will bear reasonable
+                  return or replacement delivery costs where the issue is
+                  attributable to Paintdomain. Customers should retain the
+                  affected product and packaging until instructions are
+                  provided.
+                </p>
+
+                <p className="mt-2">
+                  The 48-hour period helps Paintdomain investigate delivery
+                  issues promptly. It does not remove consumer rights relating
+                  to defects or issues that could not reasonably have been
+                  discovered within that period.
+                </p>
               </section>
 
               <section>
                 <h3 className="text-white font-semibold mb-2">4. Refund Policy</h3>
-                <p>Refunds may be considered for approved returns, incorrect or defective products where a refund is the appropriate resolution, paid orders Paintdomain cannot fulfil, eligible cancellations, or where required by applicable law. Approved refunds will generally be made through the original payment method where supported.</p>
-                <p className="mt-2">Refund processing may take approximately seven (7) to fourteen (14) business days after approval, depending on the payment provider and the customer&apos;s financial institution. Delivery charges are generally non-refundable for change-of-mind returns. Where a refund results from an error attributable to Paintdomain, delivery charges paid for the affected order will be considered for reimbursement. Partial refunds will be limited to the eligible item or affected portion of the order, including any applicable delivery adjustment. Customers will be notified when a refund has been approved and processed.</p>
+                <p>
+                  Refunds may be considered for approved returns, incorrect or
+                  defective products where a refund is the appropriate
+                  resolution, paid orders Paintdomain cannot fulfil, eligible
+                  cancellations, or where required by applicable law. Approved
+                  refunds will generally be made through the original payment
+                  method where supported.
+                </p>
+
+                <p className="mt-2">
+                  Refund processing may take approximately seven (7) to fourteen
+                  (14) business days after approval, depending on the payment
+                  provider and the customer&apos;s financial institution. Delivery
+                  charges are generally non-refundable for change-of-mind
+                  returns. Where a refund results from an error attributable to
+                  Paintdomain, delivery charges paid for the affected order will
+                  be considered for reimbursement. Partial refunds will be
+                  limited to the eligible item or affected portion of the order,
+                  including any applicable delivery adjustment. Customers will
+                  be notified when a refund has been approved and processed.
+                </p>
               </section>
 
               <section>
                 <h3 className="text-white font-semibold mb-2">5. Product Exchanges</h3>
-                <p>Exchanges are subject to approval and product availability. They may be considered for incorrect, damaged or defective products, or eligible unopened and unused products. Requests to exchange paint for a different colour or specification will only be considered where the paint remains unopened, unused and in its original condition. Opened, mixed, tinted or specially prepared paint cannot be exchanged simply because the customer changes their mind.</p>
-                <p className="mt-2">Where an exchange involves a price difference, the customer may be required to pay the outstanding balance. If the replacement costs less, the difference may be refunded or otherwise settled as agreed with Paintdomain.</p>
+                <p>
+                  Exchanges are subject to approval and product availability.
+                  They may be considered for incorrect, damaged or defective
+                  products, or eligible unopened and unused products. Requests
+                  to exchange paint for a different colour or specification will
+                  only be considered where the paint remains unopened, unused
+                  and in its original condition. Opened, mixed, tinted or
+                  specially prepared paint cannot be exchanged simply because
+                  the customer changes their mind.
+                </p>
+
+                <p className="mt-2">
+                  Where an exchange involves a price difference, the customer
+                  may be required to pay the outstanding balance. If the
+                  replacement costs less, the difference may be refunded or
+                  otherwise settled as agreed with Paintdomain.
+                </p>
               </section>
 
               <section>
                 <h3 className="text-white font-semibold mb-2">6. Order Cancellation</h3>
-                <p>Customers should contact Paintdomain as soon as possible to request cancellation. Requests received before an order has been processed, prepared or dispatched may be considered for cancellation and refund. Once an order has been processed, prepared, dispatched or handed over for delivery, cancellation may no longer be possible.</p>
-                <p className="mt-2">Made-to-order, mixed, tinted or specially prepared products may not qualify for cancellation once preparation or production has commenced, except where required by law or agreed otherwise by Paintdomain. If Paintdomain cancels a paid order because it cannot fulfil it, the customer will be entitled to an appropriate refund.</p>
+                <p>
+                  Customers should contact Paintdomain as soon as possible to
+                  request cancellation. Requests received before an order has
+                  been processed, prepared or dispatched may be considered for
+                  cancellation and refund. Once an order has been processed,
+                  prepared, dispatched or handed over for delivery, cancellation
+                  may no longer be possible.
+                </p>
+
+                <p className="mt-2">
+                  Made-to-order, mixed, tinted or specially prepared products
+                  may not qualify for cancellation once preparation or
+                  production has commenced, except where required by law or
+                  agreed otherwise by Paintdomain. If Paintdomain cancels a paid
+                  order because it cannot fulfil it, the customer will be
+                  entitled to an appropriate refund.
+                </p>
               </section>
 
               <section>
                 <h3 className="text-white font-semibold mb-2">7. Non-Returnable and Non-Exchangeable Products</h3>
-                <p>Unless required by law or approved by Paintdomain, change-of-mind returns and exchanges do not apply to opened or partially used paint, mixed, tinted or specially prepared paint, products prepared specifically to a customer&apos;s requirements, products damaged through customer misuse, negligence or improper storage, products returned without original packaging or essential components where this affects resale condition, or products showing signs of use or alteration.</p>
-                <p className="mt-2">These exclusions do not prevent a valid claim where a product is defective, incorrectly supplied or otherwise covered by applicable consumer protection rights.</p>
+                <p>
+                  Unless required by law or approved by Paintdomain, change-of-
+                  mind returns and exchanges do not apply to opened or partially
+                  used paint, mixed, tinted or specially prepared paint,
+                  products prepared specifically to a customer&apos;s requirements,
+                  products damaged through customer misuse, negligence or
+                  improper storage, products returned without original packaging
+                  or essential components where this affects resale condition,
+                  or products showing signs of use or alteration.
+                </p>
+
+                <p className="mt-2">
+                  These exclusions do not prevent a valid claim where a product
+                  is defective, incorrectly supplied or otherwise covered by
+                  applicable consumer protection rights.
+                </p>
               </section>
 
               <section>
                 <h3 className="text-white font-semibold mb-2">8. Delivery and Return Shipping</h3>
-                <p>Customers must follow Paintdomain&apos;s instructions when returning an approved product and must not send products to an address without first receiving return instructions. For approved change-of-mind returns, the customer will generally bear the return shipping cost. Where a return is necessary because Paintdomain supplied an incorrect, damaged or defective product, Paintdomain will bear reasonable return or replacement delivery costs. Returned products must be packaged properly to prevent further damage during transportation.</p>
-              </section>              <section>
+                <p>
+                  Customers must follow Paintdomain&apos;s instructions when
+                  returning an approved product and must not send products to an
+                  address without first receiving return instructions. For
+                  approved change-of-mind returns, the customer will generally
+                  bear the return shipping cost. Where a return is necessary
+                  because Paintdomain supplied an incorrect, damaged or
+                  defective product, Paintdomain will bear reasonable return or
+                  replacement delivery costs. Returned products must be packaged
+                  properly to prevent further damage during transportation.
+                </p>
+              </section>
+
+              <section>
                 <h3 className="text-white font-semibold mb-2">9. How to Request a Return, Refund or Exchange</h3>
-                <p>Contact Paintdomain through its official customer support channels and provide your full name, order number or transaction reference, product name and quantity, reason for the request, and relevant photographs or videos where applicable. Paintdomain will review the request and communicate the next steps. Do not send products back before receiving return instructions.</p>
+                <p>
+                  Contact Paintdomain through its official customer support
+                  channels and provide your full name, order number or
+                  transaction reference, product name and quantity, reason for
+                  the request, and relevant photographs or videos where
+                  applicable. Paintdomain will review the request and
+                  communicate the next steps. Do not send products back before
+                  receiving return instructions.
+                </p>
               </section>
 
               <section>
                 <h3 className="text-white font-semibold mb-2">10. Consumer Rights</h3>
-                <p>Paintdomain reserves the right to assess each request based on the circumstances and this policy. Nothing in this policy is intended to exclude, restrict or override consumer rights or legal protections available under applicable laws and regulations in Nigeria. Where any provision conflicts with applicable consumer protection law, the relevant legal requirements will prevail.</p>
+                <p>
+                  Paintdomain reserves the right to assess each request based on
+                  the circumstances and this policy. Nothing in this policy is
+                  intended to exclude, restrict or override consumer rights or
+                  legal protections available under applicable laws and
+                  regulations in Nigeria. Where any provision conflicts with
+                  applicable consumer protection law, the relevant legal
+                  requirements will prevail.
+                </p>
               </section>
 
               <section>
                 <h3 className="text-white font-semibold mb-2">11. Policy Updates</h3>
-                <p>Paintdomain may review and update this policy to reflect changes in its operations, products, services or applicable legal requirements. Updated policies will be published on the Paintdomain website with their effective date. The policy presented to the customer at checkout will form the basis of the customer&apos;s acceptance, subject to applicable law.</p>
+                <p>
+                  Paintdomain may review and update this policy to reflect
+                  changes in its operations, products, services or applicable
+                  legal requirements. Updated policies will be published on the
+                  Paintdomain website with their effective date. The policy
+                  presented to the customer at checkout will form the basis of
+                  the customer&apos;s acceptance, subject to applicable law.
+                </p>
               </section>
 
               <section>
                 <h3 className="text-white font-semibold mb-2">12. Customer Acknowledgement and Consent</h3>
-                <p>By ticking the acceptance checkbox before proceeding to payment, the customer confirms that they have read and understood this policy; understand the conditions for returns, exchanges and refunds; understand that opened, used, mixed, tinted or specially prepared paint is generally not eligible for change-of-mind returns; have reviewed their order details; and agree to proceed with payment subject to these terms. Acceptance does not remove consumer rights protected by applicable law.</p>
+                <p>
+                  By ticking the acceptance checkbox before proceeding to
+                  payment, the customer confirms that they have read and
+                  understood this policy; understand the conditions for returns,
+                  exchanges and refunds; understand that opened, used, mixed,
+                  tinted or specially prepared paint is generally not eligible
+                  for change-of-mind returns; have reviewed their order details;
+                  and agree to proceed with payment subject to these terms.
+                  Acceptance does not remove consumer rights protected by
+                  applicable law.
+                </p>
               </section>
 
               <p className="border-t border-brand-border pt-4 text-brand-accent font-semibold">
@@ -3170,6 +3783,7 @@ const waxPolishMutation = useMutation({
               >
                 Close
               </button>
+
               <button
                 type="button"
                 onClick={() => setShowReturnPolicy(false)}
@@ -3190,12 +3804,22 @@ const waxPolishMutation = useMutation({
               fullName: delivery.fullName,
               phoneNumber: delivery.phoneNumber,
               emailAddress: delivery.emailAddress,
-              deliveryAddress: delivery.deliveryAddress,
-              state: delivery.state,
-              city: delivery.city,
+              deliveryAddress:
+                fulfilmentMethod === "pickup"
+                  ? ""
+                  : delivery.deliveryAddress,
+              state:
+                fulfilmentMethod === "pickup"
+                  ? ""
+                  : delivery.state,
+              city:
+                fulfilmentMethod === "pickup"
+                  ? ""
+                  : delivery.city,
               notes: notes,
             }}
             cartItems={cart}
+            fulfilmentMethod={fulfilmentMethod}
             onClose={() => setShowPayModal(false)}
           />
         </div>

@@ -1,3 +1,4 @@
+
 // "use client";
 
 // import React, { useState } from "react";
@@ -87,19 +88,18 @@
 //     customerInfo?.emailAddress || ""
 //   );
 
+//   const [referralCode, setReferralCode] = useState("");
+
 //   const [orderSuccess, setOrderSuccess] = useState(false);
 
-//   // Identify tool cart items.
 //   const isToolItem = (item: CartItem) =>
 //     item.itemType === "tool" || !!item.tool;
 
-//   // Get item name.
 //   const getItemName = (item: CartItem) =>
 //     isToolItem(item)
 //       ? item.tool?.name || "Tool"
 //       : item.product?.productName || "Paint Product";
 
-//   // Get discount percentage for active product discounts.
 //   const getDiscountPercentage = (item: CartItem): number => {
 //     if (isToolItem(item) || !item.product) return 0;
 
@@ -119,7 +119,6 @@
 //     return percentage;
 //   };
 
-//   // Get original item price.
 //   const getOriginalItemPrice = (item: CartItem) =>
 //     Number(
 //       isToolItem(item)
@@ -127,7 +126,6 @@
 //         : item.product?.price || 0
 //     );
 
-//   // Get effective price after discount.
 //   const getItemPrice = (item: CartItem) => {
 //     const originalPrice = getOriginalItemPrice(item);
 //     const discountPercentage = getDiscountPercentage(item);
@@ -154,47 +152,41 @@
 //     ) / 100;
 //   };
 
-//   // Get item ID.
 //   const getItemId = (item: CartItem) =>
 //     isToolItem(item)
 //       ? item.tool?._id || ""
 //       : item.product?._id || "";
 
-//   // Calculate subtotal for all items using discounted prices.
 //   const subtotal = cartItems.reduce(
 //     (sum, item) =>
 //       sum + getItemPrice(item) * item.quantity,
 //     0
 //   );
 
-//   // Count paint buckets only.
 //   const totalBuckets = cartItems.reduce(
 //     (sum, item) =>
 //       sum + (isToolItem(item) ? 0 : item.quantity),
 //     0
 //   );
 
-//   // Abuja free delivery applies to paint buckets only.
 //   const qualifiesForFreeDelivery =
 //     customerInfo?.state === ABUJA_STATE &&
 //     totalBuckets >= FREE_DELIVERY_MINIMUM;
 
-//   // Delivery fee excludes tools.
 //   const deliveryFee = qualifiesForFreeDelivery
 //     ? 0
 //     : totalBuckets * DELIVERY_FEE_PER_BUCKET;
 
-//   // Grand total includes products, tools and delivery.
 //   const total = subtotal + deliveryFee;
 
-//   // Format mixed cart items for Payment component.
-//   // The price passed here reflects the active discount.
 //   const formattedCartItems = cartItems.map((item) => {
 //     const toolItem = isToolItem(item);
 
 //     return {
 //       id: getItemId(item),
-//       itemType: toolItem ? "tool" as const : "product" as const,
+//       itemType: toolItem
+//         ? ("tool" as const)
+//         : ("product" as const),
 //       productName: getItemName(item),
 //       name: getItemName(item),
 //       price: getItemPrice(item),
@@ -205,7 +197,6 @@
 //     };
 //   });
 
-//   // Show success screen after successful order.
 //   if (orderSuccess) {
 //     return (
 //       <div className="bg-brand-card border border-brand-border rounded-2xl shadow-2xl w-full max-w-md mx-auto overflow-hidden">
@@ -282,6 +273,40 @@
 //               onChange={(e) => setEmail(e.target.value)}
 //               className={inputCls}
 //             />
+//           </div>
+//         </div>
+
+//         {/* Referral Code */}
+//         <div className="flex flex-col gap-2">
+//           <p className="text-brand-accent text-[10px] font-bold uppercase tracking-widest">
+//             Referral Code (Optional)
+//           </p>
+
+//           <div className="bg-brand-raised border border-brand-border/30 rounded-xl p-4">
+//             <label className="block text-brand-lt-gray text-xs font-medium mb-2">
+//               Did someone refer you to Paintdomain?
+//             </label>
+
+//             <input
+//               type="text"
+//               placeholder="Enter 5-letter referral code"
+//               value={referralCode}
+//               onChange={(e) =>
+//                 setReferralCode(
+//                   e.target.value
+//                     .toUpperCase()
+//                     .replace(/[^A-Z]/g, "")
+//                     .slice(0, 5)
+//                 )
+//               }
+//               maxLength={5}
+//               autoComplete="off"
+//               className={`${inputCls} uppercase tracking-widest`}
+//             />
+
+//             <p className="text-brand-mid text-[10px] mt-2">
+//               Enter the referral code of the person who introduced you to Paintdomain.
+//             </p>
 //           </div>
 //         </div>
 
@@ -395,9 +420,7 @@
 //               </div>
 
 //               <div className="flex justify-between text-xs text-brand-mid">
-//                 <span>
-//                   Paint Buckets ({totalBuckets})
-//                 </span>
+//                 <span>Paint Buckets ({totalBuckets})</span>
 //                 <span>{totalBuckets} buckets</span>
 //               </div>
 
@@ -437,19 +460,16 @@
 //           cartItems={formattedCartItems}
 //           deliveryFee={deliveryFee}
 //           customerInfo={{
-//             email:
-//               email || customerInfo?.emailAddress || "",
-//             name:
-//               fullName || customerInfo?.fullName || "",
+//             email: email || customerInfo?.emailAddress || "",
+//             name: fullName || customerInfo?.fullName || "",
 //             phone_number:
 //               phoneNumber || customerInfo?.phoneNumber || "",
 //           }}
-//           deliveryAddress={
-//             customerInfo?.deliveryAddress || ""
-//           }
+//           deliveryAddress={customerInfo?.deliveryAddress || ""}
 //           state={customerInfo?.state || ""}
 //           city={customerInfo?.city || ""}
 //           notes={customerInfo?.notes}
+//           referralCode={referralCode.trim()}
 //           onSuccess={() => setOrderSuccess(true)}
 //         />
 
@@ -462,6 +482,7 @@
 // };
 
 // export default Modal;
+
 
 
 "use client";
@@ -525,6 +546,7 @@ export interface CustomerInfo {
 interface ModalProps {
   customerInfo: CustomerInfo;
   cartItems: CartItem[];
+  fulfilmentMethod: "pickup" | "weighbill";
   onClose?: () => void;
 }
 
@@ -539,6 +561,7 @@ const inputCls =
 const Modal: React.FC<ModalProps> = ({
   customerInfo,
   cartItems,
+  fulfilmentMethod,
   onClose,
 }) => {
   const [fullName, setFullName] = useState(
@@ -610,11 +633,14 @@ const Modal: React.FC<ModalProps> = ({
       return backendDiscountedPrice;
     }
 
-    return Math.round(
-      (originalPrice * (1 - discountPercentage / 100) +
-        Number.EPSILON) *
-        100
-    ) / 100;
+    return (
+      Math.round(
+        (originalPrice *
+          (1 - discountPercentage / 100) +
+          Number.EPSILON) *
+          100
+      ) / 100
+    );
   };
 
   const getItemId = (item: CartItem) =>
@@ -628,6 +654,7 @@ const Modal: React.FC<ModalProps> = ({
     0
   );
 
+  // Tools are excluded from the paint bucket count.
   const totalBuckets = cartItems.reduce(
     (sum, item) =>
       sum + (isToolItem(item) ? 0 : item.quantity),
@@ -635,12 +662,17 @@ const Modal: React.FC<ModalProps> = ({
   );
 
   const qualifiesForFreeDelivery =
+    fulfilmentMethod === "weighbill" &&
     customerInfo?.state === ABUJA_STATE &&
     totalBuckets >= FREE_DELIVERY_MINIMUM;
 
-  const deliveryFee = qualifiesForFreeDelivery
-    ? 0
-    : totalBuckets * DELIVERY_FEE_PER_BUCKET;
+  // Customer pickup always has zero logistics fee.
+  const deliveryFee =
+    fulfilmentMethod === "pickup"
+      ? 0
+      : qualifiesForFreeDelivery
+        ? 0
+        : totalBuckets * DELIVERY_FEE_PER_BUCKET;
 
   const total = subtotal + deliveryFee;
 
@@ -738,6 +770,35 @@ const Modal: React.FC<ModalProps> = ({
               onChange={(e) => setEmail(e.target.value)}
               className={inputCls}
             />
+          </div>
+        </div>
+
+        {/* Fulfilment Method */}
+        <div className="rounded-xl border border-brand-border/40 bg-brand-raised p-4">
+          <p className="text-brand-accent text-[10px] font-bold uppercase tracking-widest mb-3">
+            Fulfilment Method
+          </p>
+
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-semibold text-brand-white">
+                {fulfilmentMethod === "pickup"
+                  ? "Customer Pickup"
+                  : "Weighbill Delivery"}
+              </p>
+
+              <p className="text-xs text-brand-mid mt-1">
+                {fulfilmentMethod === "pickup"
+                  ? "Collect your order from our company outlet after we confirm it is ready."
+                  : "Your order will be sent to your supplied delivery address."}
+              </p>
+            </div>
+
+            <span className="text-xs font-bold text-green-400 whitespace-nowrap">
+              {fulfilmentMethod === "pickup"
+                ? "FREE"
+                : formatCurrency(deliveryFee)}
+            </span>
           </div>
         </div>
 
@@ -885,15 +946,19 @@ const Modal: React.FC<ModalProps> = ({
               </div>
 
               <div className="flex justify-between text-xs text-brand-mid">
-                <span>Paint Buckets ({totalBuckets})</span>
+                <span>Paint Buckets</span>
                 <span>{totalBuckets} buckets</span>
               </div>
 
               <div className="flex justify-between text-xs text-brand-mid">
-                <span>Delivery Fee</span>
+                <span>
+                  {fulfilmentMethod === "pickup"
+                    ? "Pickup Logistics Fee"
+                    : "Weighbill Delivery Fee"}
+                </span>
 
                 <span>
-                  {qualifiesForFreeDelivery ? (
+                  {deliveryFee === 0 ? (
                     <span className="text-green-500 font-bold">
                       FREE
                     </span>
@@ -902,6 +967,12 @@ const Modal: React.FC<ModalProps> = ({
                   )}
                 </span>
               </div>
+
+              {fulfilmentMethod === "pickup" && (
+                <p className="text-green-500 text-[10px] font-medium">
+                  No logistics fee applies when you collect your order from our outlet.
+                </p>
+              )}
 
               {qualifiesForFreeDelivery && (
                 <p className="text-green-500 text-[10px] font-medium">
@@ -924,15 +995,28 @@ const Modal: React.FC<ModalProps> = ({
         <CartCheckout
           cartItems={formattedCartItems}
           deliveryFee={deliveryFee}
+          fulfilmentMethod={fulfilmentMethod}
           customerInfo={{
             email: email || customerInfo?.emailAddress || "",
             name: fullName || customerInfo?.fullName || "",
             phone_number:
               phoneNumber || customerInfo?.phoneNumber || "",
           }}
-          deliveryAddress={customerInfo?.deliveryAddress || ""}
-          state={customerInfo?.state || ""}
-          city={customerInfo?.city || ""}
+          deliveryAddress={
+            fulfilmentMethod === "pickup"
+              ? ""
+              : customerInfo?.deliveryAddress || ""
+          }
+          state={
+            fulfilmentMethod === "pickup"
+              ? ""
+              : customerInfo?.state || ""
+          }
+          city={
+            fulfilmentMethod === "pickup"
+              ? ""
+              : customerInfo?.city || ""
+          }
           notes={customerInfo?.notes}
           referralCode={referralCode.trim()}
           onSuccess={() => setOrderSuccess(true)}

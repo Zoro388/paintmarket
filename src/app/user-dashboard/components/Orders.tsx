@@ -9,6 +9,7 @@ import Link from "next/link";
 interface Order {
   _id: string; customerName: string; email: string; phoneNumber: string;
   deliveryAddress: string; state: string; city: string;
+  fulfilmentMethod?: "pickup" | "weighbill";
   orderedProducts: { 
     product?: { _id: string; price: number };
     productName: string; 
@@ -43,6 +44,29 @@ function ProductDetailsModal({ orderId, orders, onClose }: { orderId: string | n
         </div>
 
         <div className="p-6">
+          <div className="mb-5 rounded-lg border border-brand-border bg-brand-raised p-4">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-brand-mid">
+              Fulfilment Method
+            </p>
+            <p className="text-lg font-bold text-brand-accent">
+              {order.fulfilmentMethod === "pickup"
+                ? "Customer Pickup"
+                : "Weighbill Delivery"}
+            </p>
+
+            {order.fulfilmentMethod === "pickup" ? (
+              <p className="mt-2 text-sm text-brand-white">
+                You selected customer pickup. Please wait until Paint Domain confirms that your order is ready before coming to the company outlet to collect it.
+              </p>
+            ) : (
+              <div className="mt-2 text-sm text-brand-white">
+                <p><span className="text-brand-mid">Delivery Address:</span> {order.deliveryAddress || "Not provided"}</p>
+                <p><span className="text-brand-mid">City:</span> {order.city || "Not provided"}</p>
+                <p><span className="text-brand-mid">State:</span> {order.state || "Not provided"}</p>
+              </div>
+            )}
+          </div>
+
           {order.orderedProducts && order.orderedProducts.length > 0 ? (
             <div className="flex flex-col gap-4">
               {order.orderedProducts.map((item, idx) => (
@@ -206,8 +230,8 @@ export default function OrdersPage() {
             <thead className="bg-brand-raised border-b border-brand-border">
               <tr>
                 <th className="px-4 py-3 text-left text-xs font-semibold text-brand-mid uppercase tracking-wider">Order ID</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-brand-mid uppercase tracking-wider">Customer</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-brand-mid uppercase tracking-wider">Amount</th>
+                $1$2<th className="px-4 py-3 text-left text-xs font-semibold text-brand-mid uppercase tracking-wider">Fulfilment</th>
+$2$3
                 <th className="px-4 py-3 text-left text-xs font-semibold text-brand-mid uppercase tracking-wider">Order Status</th>
                 <th className="px-4 py-3 text-left text-xs font-semibold text-brand-mid uppercase tracking-wider">Payment</th>
                 <th className="px-4 py-3 text-left text-xs font-semibold text-brand-mid uppercase tracking-wider">Date</th>
@@ -227,6 +251,18 @@ export default function OrdersPage() {
                       <p className="text-brand-white font-medium">{order.customerName || "N/A"}</p>
                       <p className="text-brand-mid text-xs">{order.email || "N/A"}</p>
                     </div>
+                  </td>
+                  <td className="px-4 py-3">
+                    <span className={cn(
+                      "px-2.5 py-1.5 rounded-md text-xs font-semibold",
+                      order.fulfilmentMethod === "pickup"
+                        ? "bg-blue-500/20 text-blue-200"
+                        : "bg-purple-500/20 text-purple-200"
+                    )}>
+                      {order.fulfilmentMethod === "pickup"
+                        ? "Customer Pickup"
+                        : "Weighbill Delivery"}
+                    </span>
                   </td>
                   <td className="px-4 py-3">
                     <p className="text-brand-accent font-semibold">{formatCurrency(order.totalAmount || 0)}</p>

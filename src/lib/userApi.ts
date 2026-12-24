@@ -363,10 +363,12 @@ export const apiDeleteQRCode = (id: string) =>
 // NOMBA PAYMENT API
 // ==========================================
 
+
 export const apiInitializeNombaPayment = (body: {
   deliveryAddress: string;
   state: string;
   city: string;
+  fulfilmentMethod: "pickup" | "weighbill";
   notes?: string;
   referralCode?: string;
   useWallet?: boolean;
@@ -381,6 +383,7 @@ export const apiInitializeNombaPayment = (body: {
   endpointRoute
     .post("/payments/nomba/initialize", body)
     .then((response) => response.data);
+
 
 export const apiVerifyNombaPayment = (reference: string) =>
   endpointRoute
