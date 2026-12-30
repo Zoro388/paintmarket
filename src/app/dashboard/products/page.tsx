@@ -52,6 +52,8 @@ interface Product {
   discountEnabled?: boolean;
   discountPercentage?: number;
   discountedPrice?: number | null;
+  moqEnabled?: boolean;
+  minimumOrderQuantity?: number;
   stockQuantity?: number;
   coverageInformation: string;
   productFeatures: string[];
@@ -223,6 +225,12 @@ function ProductFormModal({
     String(product?.discountPercentage ?? 0)
   );
 
+  // Minimum Order Quantity settings
+  const [moqEnabled, setMoqEnabled] = useState(product?.moqEnabled ?? false);
+  const [minimumOrderQuantity, setMinimumOrderQuantity] = useState(
+    String(product?.minimumOrderQuantity ?? 1)
+  );
+
   const [coverageInformation, setCoverageInfo] = useState(
     product?.coverageInformation ?? ""
   );
@@ -355,6 +363,10 @@ function ProductFormModal({
       fd.append("discountEnabled", String(discountEnabled));
       fd.append("discountPercentage", discountPercentage);
 
+      // Minimum Order Quantity settings
+      fd.append("moqEnabled", String(moqEnabled));
+      fd.append("minimumOrderQuantity", minimumOrderQuantity);
+
       fd.append("coverageInformation", coverageInformation);
       fd.append("status", status);
 
@@ -452,6 +464,19 @@ function ProductFormModal({
         percentage > 100
       ) {
         toast.error("Discount must be between 1% and 100%");
+        return;
+      }
+    }
+
+    if (moqEnabled) {
+      const minimum = Number(minimumOrderQuantity);
+
+      if (
+        !minimumOrderQuantity ||
+        !Number.isInteger(minimum) ||
+        minimum < 1
+      ) {
+        toast.error("Minimum order quantity must be a whole number of at least 1 bucket");
         return;
       }
     }
@@ -635,7 +660,47 @@ function ProductFormModal({
                     )}
                 </div>
               )}
+            </div>            {/* Minimum Order Quantity Settings */}
+            <div className="sm:col-span-2 bg-brand-surface border border-brand-border rounded-lg p-4 flex flex-col gap-3">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <label className="text-brand-white text-sm font-semibold">
+                    Enable Minimum Order Quantity (MOQ)
+                  </label>
+                  <p className="text-brand-mid text-xs mt-1">
+                    Require customers to order a minimum number of buckets of this product before checkout.
+                  </p>
+                </div>
+
+                <input
+                  type="checkbox"
+                  checked={moqEnabled}
+                  onChange={(e) => setMoqEnabled(e.target.checked)}
+                  className="w-5 h-5 accent-green-500 cursor-pointer"
+                />
+              </div>
+
+              {moqEnabled && (
+                <div className="flex flex-col gap-2">
+                  <label className="text-brand-lt-gray text-xs font-medium">
+                    Minimum Order Quantity (Buckets)
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    step="1"
+                    value={minimumOrderQuantity}
+                    onChange={(e) => setMinimumOrderQuantity(e.target.value)}
+                    placeholder="e.g. 10"
+                    className={inputCls}
+                  />
+                  <p className="text-brand-mid text-xs">
+                    Customers must have at least this quantity of this product in their cart before checkout.
+                  </p>
+                </div>
+              )}
             </div>
+
 
             <div className="flex flex-col gap-1.5">
               <label className="text-brand-lt-gray text-xs font-medium">

@@ -53,6 +53,8 @@
 //   productDescription: string;
 //   price: number;
 //   discountEnabled?: boolean;
+//   moqEnabled?: boolean;
+//   minimumOrderQuantity?: number;
 //   discountPercentage?: number;
 //   discountedPrice?: number | null;
 //   stockQuantity: number;
@@ -1861,6 +1863,8 @@ interface Product {
   productDescription: string;
   price: number;
   discountEnabled?: boolean;
+  moqEnabled?: boolean;
+  minimumOrderQuantity?: number;
   discountPercentage?: number;
   discountedPrice?: number | null;
   stockQuantity: number;
@@ -2357,6 +2361,57 @@ export default function CartPage() {
   );
 
   const goNext = () => {
+    // Prevent checkout when any MOQ-enabled product is below its minimum.
+    if (step === 0) {
+      const moqViolation = cart.find((item) => {
+        if (
+          isToolItem(item) ||
+          !item.product ||
+          item.product.moqEnabled !== true
+        ) return false;
+
+        const productId = item.product._id;
+        const minimum = Math.max(
+          1,
+          Math.floor(Number(item.product.minimumOrderQuantity || 1))
+        );
+
+        const combinedQuantity = cart.reduce((total, cartItem) => {
+          if (
+            isToolItem(cartItem) ||
+            cartItem.product?._id !== productId
+          ) return total;
+
+          return total + Number(cartItem.quantity || 0);
+        }, 0);
+
+        return combinedQuantity < minimum;
+      });
+
+      if (moqViolation?.product) {
+        const productId = moqViolation.product._id;
+        const minimum = Math.max(
+          1,
+          Math.floor(Number(moqViolation.product.minimumOrderQuantity || 1))
+        );
+
+        const combinedQuantity = cart.reduce((total, cartItem) => {
+          if (
+            isToolItem(cartItem) ||
+            cartItem.product?._id !== productId
+          ) return total;
+
+          return total + Number(cartItem.quantity || 0);
+        }, 0);
+
+        toast.error(
+          `Minimum order for "${moqViolation.product.productName}" is ${minimum} buckets. Add ${minimum - combinedQuantity} more bucket(s) to continue.`
+        );
+
+        return;
+      }
+    }
+
     if (step === 0 && !canGoToDelivery) {
       toast.error("Your cart is empty");
       return;
@@ -2503,6 +2558,28 @@ export default function CartPage() {
                       const selectedVariant =
                         getSelectedVariant(item);
 
+                      // Combine quantities across all colours of this product.
+                      const productMoqEnabled =
+                        !toolItem && item.product?.moqEnabled === true;
+
+                      const productMoqMinimum = Math.max(
+                        1,
+                        Math.floor(Number(item.product?.minimumOrderQuantity || 1))
+                      );
+
+                      const productMoqQuantity = productMoqEnabled
+                        ? cart.reduce((total, cartItem) => {
+                            if (
+                              isToolItem(cartItem) ||
+                              cartItem.product?._id !== item.product?._id
+                            ) return total;
+                            return total + Number(cartItem.quantity || 0);
+                          }, 0)
+                        : 0;
+
+                      const productMoqRemaining =
+                        productMoqMinimum - productMoqQuantity;
+
                       const isUpdating =
                         updateQtyMutation.isPending &&
                         updateQtyMutation.variables?.itemId === itemId &&
@@ -2644,6 +2721,28 @@ export default function CartPage() {
                               )}
                             </div>
 
+                            {/* PRODUCT MOQ NOTICE */}
+                            {productMoqEnabled && (
+                              <div className={`rounded-lg border px-3 py-2 text-xs ${
+                                productMoqRemaining > 0
+                                  ? "border-amber-500/40 bg-amber-500/10 text-amber-300"
+                                  : "border-green-500/30 bg-green-500/10 text-green-400"
+                              }`}>
+                                <p className="font-semibold">
+                                  Minimum order: {productMoqMinimum} buckets
+                                </p>
+                                <p className="mt-1">
+                                  Current combined quantity: {productMoqQuantity} buckets
+                                </p>
+                                {productMoqRemaining > 0 ? (
+                                  <p className="mt-1">
+                                    Add {productMoqRemaining} more bucket(s) to continue to checkout.
+                                  </p>
+                                ) : (
+                                  <p className="mt-1">Minimum order quantity met.</p>
+                                )}
+                              </div>
+                            )}
                             {/* Price */}
                             <div className="flex items-center justify-between pt-2 border-t border-brand-border">
                               <div>
@@ -3100,6 +3199,28 @@ export default function CartPage() {
                       const itemImage = getItemImage(item);
                       const selectedVariant =
                         getSelectedVariant(item);
+
+                      // Combine quantities across all colours of this product.
+                      const productMoqEnabled =
+                        !toolItem && item.product?.moqEnabled === true;
+
+                      const productMoqMinimum = Math.max(
+                        1,
+                        Math.floor(Number(item.product?.minimumOrderQuantity || 1))
+                      );
+
+                      const productMoqQuantity = productMoqEnabled
+                        ? cart.reduce((total, cartItem) => {
+                            if (
+                              isToolItem(cartItem) ||
+                              cartItem.product?._id !== item.product?._id
+                            ) return total;
+                            return total + Number(cartItem.quantity || 0);
+                          }, 0)
+                        : 0;
+
+                      const productMoqRemaining =
+                        productMoqMinimum - productMoqQuantity;
 
                       return (
                         <div
