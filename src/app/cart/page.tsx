@@ -1926,6 +1926,12 @@ const inputCls =
 export default function CartPage() {
   const [step, setStep] = useState(0);
   const [showPayModal, setShowPayModal] = useState(false);
+  const [moqPopup, setMoqPopup] = useState<{
+    productName: string;
+    minimum: number;
+    current: number;
+    remaining: number;
+  } | null>(null);
 
   const [fulfilmentMethod, setFulfilmentMethod] =
     useState<"pickup" | "weighbill">("weighbill");
@@ -2404,9 +2410,12 @@ export default function CartPage() {
           return total + Number(cartItem.quantity || 0);
         }, 0);
 
-        toast.error(
-          `Minimum order for "${moqViolation.product.productName}" is ${minimum} buckets. Add ${minimum - combinedQuantity} more bucket(s) to continue.`
-        );
+        setMoqPopup({
+          productName: moqViolation.product.productName,
+          minimum,
+          current: combinedQuantity,
+          remaining: minimum - combinedQuantity,
+        });
 
         return;
       }
@@ -3917,6 +3926,70 @@ export default function CartPage() {
         </div>
       )}
 
+      {/* MOQ Warning Popup */}
+      {moqPopup && (
+        <div
+          className="fixed inset-0 z-[110] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="moq-popup-title"
+          onClick={() => setMoqPopup(null)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl border border-brand-border bg-brand-card p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-3 mb-5">
+              <div className="w-12 h-12 rounded-full bg-amber-500/10 flex items-center justify-center">
+                <Package size={25} className="text-amber-400" />
+              </div>
+              <div>
+                <h2 id="moq-popup-title" className="text-lg font-bold text-white">
+                  Minimum Order Not Met
+                </h2>
+                <p className="text-xs text-gray-400">
+                  Please complete the required quantity.
+                </p>
+              </div>
+            </div>
+
+            <p className="text-white font-semibold mb-4">
+              {moqPopup.productName}
+            </p>
+
+            <div className="rounded-xl bg-black/30 border border-brand-border p-4 space-y-3">
+              <div className="flex justify-between gap-3 text-sm">
+                <span className="text-gray-400">Minimum order required</span>
+                <span className="text-white font-semibold">{moqPopup.minimum} buckets</span>
+              </div>
+              <div className="flex justify-between gap-3 text-sm">
+                <span className="text-gray-400">Currently in your cart</span>
+                <span className="text-white font-semibold">
+                  {moqPopup.current} {moqPopup.current === 1 ? "bucket" : "buckets"}
+                </span>
+              </div>
+              <div className="border-t border-brand-border pt-3 flex justify-between gap-3 text-sm">
+                <span className="text-amber-400 font-semibold">Additional quantity needed</span>
+                <span className="text-amber-400 font-bold">
+                  {moqPopup.remaining} {moqPopup.remaining === 1 ? "bucket" : "buckets"}
+                </span>
+              </div>
+            </div>
+
+            <p className="text-sm text-gray-400 mt-4 leading-relaxed">
+              Please add the remaining buckets to your cart before continuing to delivery and checkout.
+            </p>
+
+            <button
+              type="button"
+              onClick={() => setMoqPopup(null)}
+              className="w-full mt-6 bg-brand-accent text-brand-black font-semibold rounded-lg px-5 py-3 hover:bg-brand-accent-lt transition-colors"
+            >
+              Return to Cart
+            </button>
+          </div>
+        </div>
+      )}
       {/* Payment Modal */}
       {showPayModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
