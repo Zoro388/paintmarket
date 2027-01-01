@@ -522,3 +522,69 @@ export const distributorGetShopProduct = (id: string) =>
   endpointRoute
     .get(`/distributor-shop/products/${id}`)
     .then((r) => r.data);
+
+
+// ==========================================
+// DISTRIBUTOR CART
+// ==========================================
+
+export interface DistributorCartItem {
+  _id: string;
+  product: DistributorShopProduct;
+  quantity: number;
+  unitPrice: number;
+  subtotal: number;
+  minimumOrderQuantity: number;
+}
+
+export interface DistributorCartResponse {
+  success: boolean;
+  cart: {
+    _id: string | null;
+    items: DistributorCartItem[];
+    itemCount: number;
+    subtotal: number;
+  };
+}
+
+export const distributorGetCart = () =>
+  endpointRoute.get("/distributor/cart").then((r) => r.data);
+
+export const distributorAddToCart = (body: {
+  productId: string;
+  quantity: number;
+}) =>
+  endpointRoute.post("/distributor/cart/items", body).then((r) => r.data);
+
+export const distributorUpdateCartItem = (
+  productId: string,
+  quantity: number
+) =>
+  endpointRoute
+    .patch(`/distributor/cart/items/${productId}`, { quantity })
+    .then((r) => r.data);
+
+export const distributorRemoveCartItem = (productId: string) =>
+  endpointRoute
+    .delete(`/distributor/cart/items/${productId}`)
+    .then((r) => r.data);
+
+export const distributorClearCart = () =>
+  endpointRoute.delete("/distributor/cart").then((r) => r.data);
+
+// Distributor order and Nomba payment APIs
+export const distributorInitializeCheckout = () =>
+  endpointRoute
+    .post("/distributor/orders/checkout/initialize", {})
+    .then((r) => r.data);
+
+export const distributorVerifyPayment = (reference: string) =>
+  endpointRoute
+    .post("/distributor/orders/checkout/verify", { reference })
+    .then((r) => r.data);
+
+export const distributorGetMyOrders = () =>
+  endpointRoute.get("/distributor/orders").then((r) => r.data);
+
+export const distributorGetMyOrder = (orderId: string) =>
+  endpointRoute.get(`/distributor/orders/${orderId}`).then((r) => r.data);

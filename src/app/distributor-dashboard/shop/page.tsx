@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -8,6 +8,7 @@ import {
   Store,
   Package,
   ShoppingBag,
+  ShoppingCart,
   ChevronLeft,
   ChevronRight,
   RefreshCw,
@@ -17,6 +18,8 @@ import {
 
 import {
   distributorGetShopProducts,
+  distributorGetCart,
+  distributorAddToCart,
   type DistributorShopProduct,
 } from "@/lib/userApi";
 
@@ -37,6 +40,9 @@ export default function DistributorShopPage() {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [cartCount, setCartCount] = useState(0);
+  const [addingProductId, setAddingProductId] = useState("");
+  const [cartMessage, setCartMessage] = useState("");
 
   const loadProducts = useCallback(async () => {
     setLoading(true);
@@ -92,6 +98,58 @@ export default function DistributorShopPage() {
     return () => window.clearTimeout(timer);
   }, [loadProducts]);
 
+  const loadCartCount = useCallback(async () => {
+    try {
+      const response = await distributorGetCart();
+      const result = response?.data ?? response;
+      setCartCount(Number(result?.cart?.itemCount) || 0);
+    } catch {
+      // Cart count can be refreshed when the distributor retries.
+    }
+  }, []);
+
+  useEffect(() => {
+    loadCartCount();
+  }, [loadCartCount]);
+
+  const handleAddToCart = async (product: DistributorShopProduct) => {
+    setAddingProductId(product._id);
+    setCartMessage("");
+
+    try {
+      const response = await distributorAddToCart({
+        productId: product._id,
+        quantity: product.minimumOrderQuantity,
+      });
+
+      const result = response?.data ?? response;
+      setCartCount(Number(result?.cart?.items?.reduce(
+        (total: number, item: { quantity: number }) => total + item.quantity,
+        0
+      )) || cartCount + product.minimumOrderQuantity);
+
+      setCartMessage(`${product.productName} added to your cart.`);
+      await loadCartCount();
+    } catch (err: unknown) {
+      const apiError = err as {
+        response?: { status?: number; data?: { message?: string } };
+        message?: string;
+      };
+
+      if (apiError?.response?.status === 401) {
+        window.location.href = "/login";
+        return;
+      }
+
+      setCartMessage(
+        apiError?.response?.data?.message ||
+          apiError?.message ||
+          "Unable to add this product to your cart."
+      );
+    } finally {
+      setAddingProductId("");
+    }
+  };
   const handleSearch = (value: string) => {
     setSearch(value);
     setPage(1);
@@ -121,6 +179,16 @@ export default function DistributorShopPage() {
             <span className="text-sm font-black tracking-tight">
               DISTRIBUTOR <span className="text-[#E8B84D]">SHOP</span>
             </span>
+            <Link
+              href="/distributor-dashboard/cart"
+              className="relative ml-3 flex h-10 items-center gap-2 rounded-xl border border-[#E8B84D]/25 bg-[#E8B84D]/10 px-3 text-xs font-bold text-[#F4CC75] transition hover:bg-[#E8B84D]/20"
+            >
+              <ShoppingCart size={17} />
+              Cart
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#E8B84D] px-1 text-[10px] font-black text-[#101827]">
+                {cartCount}
+              </span>
+            </Link>
           </div>
         </div>
       </header>
@@ -215,6 +283,11 @@ export default function DistributorShopPage() {
             </div>
           )}
 
+          {cartMessage && (
+            <div className="mt-5 rounded-xl border border-[#E8B84D]/20 bg-[#E8B84D]/[0.07] px-4 py-3 text-sm text-[#F4CC75]">
+              {cartMessage}
+            </div>
+          )}
           {loading ? (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {Array.from({ length: 8 }).map((_, index) => (
@@ -334,6 +407,18 @@ export default function DistributorShopPage() {
                             ? "Available for ordering"
                             : "Currently unavailable"}
                         </div>
+
+                        <button
+                          type="button"
+                          disabled={!inStock || addingProductId === product._id}
+                          onClick={() => handleAddToCart(product)}
+                          className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[#E8B84D] px-4 py-3 text-xs font-extrabold text-[#101827] transition hover:bg-[#F4CC75] disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                          <ShoppingCart size={15} />
+                          {addingProductId === product._id
+                            ? "Adding..."
+                            : "Add to Cart"}
+                        </button>
                       </div>
                     </article>
                   );
