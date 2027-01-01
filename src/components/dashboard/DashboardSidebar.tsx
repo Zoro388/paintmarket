@@ -75,7 +75,7 @@ export default function DashboardSidebar({
   };
 
   const content = (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full min-h-0 flex-col">
       {/* Brand */}
       <div className="border-b border-brand-border/50 px-5 pb-5 pt-6">
         <div className="flex items-center justify-between">
@@ -102,7 +102,7 @@ export default function DashboardSidebar({
       </div>
 
       {/* Navigation */}
-      <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 py-4">
+      <nav className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-3 py-4">
         {navItems.map(({ label, href, icon: Icon }) => {
           const active =
             pathname === href ||
@@ -144,7 +144,7 @@ export default function DashboardSidebar({
   return (
     <>
       {/* Desktop sidebar */}
-      <aside className="fixed left-0 top-0 z-30 hidden min-h-screen w-60 flex-col border-r border-brand-border/50 bg-brand-black lg:flex">
+      <aside className="fixed left-0 top-0 z-30 hidden h-screen w-60 flex-col overflow-hidden border-r border-brand-border/50 bg-brand-black lg:flex">
         {content}
       </aside>
 
@@ -156,7 +156,7 @@ export default function DashboardSidebar({
             onClick={onClose}
           />
 
-          <aside className="animate-slide-in fixed bottom-0 left-0 top-0 z-50 w-64 border-r border-brand-border/50 bg-brand-black lg:hidden">
+          <aside className="animate-slide-in fixed bottom-0 left-0 top-0 z-50 h-screen w-64 overflow-hidden border-r border-brand-border/50 bg-brand-black lg:hidden">
             {content}
           </aside>
         </>
