@@ -22,6 +22,7 @@ import {
   CalendarDays,
   QrCode,
   Wallet,
+  Boxes,
 } from "lucide-react";
 import { clearToken } from "@/lib/endpointRoute";
 
@@ -54,6 +55,7 @@ const navItems = [
   { label: "Settings", href: "/dashboard/settings", icon: Settings },
   { label: "Profile", href: "/dashboard/profile", icon: Users },
   { label: "Distributors", href: "/dashboard/distributors", icon: Package,},
+  { label: "Distributor Products", href: "/dashboard/distributor-products", icon: Boxes },
 
   // { label: "Leads", href: "/dashboard/leads", icon: Users },
 ];

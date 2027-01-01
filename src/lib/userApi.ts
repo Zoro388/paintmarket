@@ -477,3 +477,48 @@ export const adminResetDistributorPassword = (id: string) =>
   endpointRoute
     .post(`/admin/distributors/${id}/reset-password`)
     .then((r) => r.data);
+// ==========================================
+// PRIVATE DISTRIBUTOR SHOP
+// ==========================================
+
+export interface DistributorShopProduct {
+  _id: string;
+  productName: string;
+  productCategory: string;
+  description?: string;
+  wholesalePrice: number;
+  productImages: {
+    url: string;
+    publicId?: string;
+  }[];
+  stockAvailability: "available" | "out_of_stock";
+  minimumOrderQuantity: number;
+  createdAt?: string;
+}
+
+export interface DistributorShopResponse {
+  success: boolean;
+  products: DistributorShopProduct[];
+  categories: string[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+export const distributorGetShopProducts = (params?: {
+  page?: number;
+  limit?: number;
+  search?: string;
+  category?: string;
+}) =>
+  endpointRoute
+    .get("/distributor-shop/products", { params })
+    .then((r) => r.data);
+
+export const distributorGetShopProduct = (id: string) =>
+  endpointRoute
+    .get(`/distributor-shop/products/${id}`)
+    .then((r) => r.data);

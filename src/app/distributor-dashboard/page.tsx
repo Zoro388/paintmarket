@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -42,11 +42,7 @@ const menuItems = [
     icon: LayoutDashboard,
     active: true,
   },
-  {
-    label: "Wholesale Shop",
-    icon: Store,
-    active: false,
-  },
+
   {
     label: "My Orders",
     icon: ClipboardList,
@@ -221,6 +217,17 @@ export default function DistributorDashboardPage() {
               );
             })}
           </nav>
+
+          <Link
+            href="/distributor-dashboard/shop"
+            className="mt-2 flex items-center gap-3 rounded-xl border border-[#E8B84D]/20 bg-[#E8B84D]/10 px-3.5 py-3 text-sm font-semibold text-[#F4CC75] transition hover:bg-[#E8B84D]/15"
+          >
+            <Store size={18} />
+            Wholesale Shop
+            <span className="ml-auto text-[9px] font-bold uppercase tracking-wider text-[#E8B84D]">
+              Open
+            </span>
+          </Link>
         </div>
 
         <div className="mt-auto p-5">
@@ -307,6 +314,18 @@ export default function DistributorDashboardPage() {
                 );
               })}
             </nav>
+
+            <Link
+              href="/distributor-dashboard/shop"
+              onClick={() => setMobileMenuOpen(false)}
+              className="mx-5 mt-2 flex items-center gap-3 rounded-xl border border-[#E8B84D]/20 bg-[#E8B84D]/10 px-4 py-3 text-sm font-semibold text-[#F4CC75]"
+            >
+              <Store size={18} />
+              Wholesale Shop
+              <span className="ml-auto text-[9px] font-bold uppercase text-[#E8B84D]">
+                Open
+              </span>
+            </Link>
 
             <div className="mt-auto p-5">
               <button

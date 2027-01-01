@@ -346,3 +346,62 @@ export const adminRejectWithdrawal = (
   endpointRoute
     .patch(`/admin/wallet/withdrawals/${id}/reject`, body)
     .then((r) => r.data);
+// ==========================================
+// DISTRIBUTOR PRODUCTS (ADMIN ONLY)
+// ==========================================
+
+export interface DistributorProduct {
+  _id: string;
+  productName: string;
+  productCategory: string;
+  description: string;
+  wholesalePrice: number;
+  minimumOrderQuantity: number;
+  stockAvailability: "available" | "out_of_stock";
+  isActive: boolean;
+  productImages: {
+    url: string;
+    publicId?: string;
+  }[];
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export const adminGetDistributorProducts = (params?: {
+  page?: number;
+  limit?: number;
+  search?: string;
+  category?: string;
+  status?: "active" | "inactive";
+  stockAvailability?: "available" | "out_of_stock";
+}) =>
+  endpointRoute
+    .get("/admin/distributor-products", { params })
+    .then((r) => r.data);
+
+export const adminCreateDistributorProduct = (body: FormData) =>
+  endpointRoute
+    .post("/admin/distributor-products", body)
+    .then((r) => r.data);
+
+export const adminUpdateDistributorProduct = (
+  id: string,
+  body: FormData
+) =>
+  endpointRoute
+    .put(`/admin/distributor-products/${id}`, body)
+    .then((r) => r.data);
+
+export const adminUpdateDistributorProductStatus = (
+  id: string,
+  active: boolean
+) =>
+  endpointRoute
+    .patch(`/admin/distributor-products/${id}/status`, { active })
+    .then((r) => r.data);
+
+export const adminDeleteDistributorProduct = (id: string) =>
+  endpointRoute
+    .delete(`/admin/distributor-products/${id}`)
+    .then((r) => r.data);
+
