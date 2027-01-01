@@ -29,16 +29,10 @@ const navItems = [
   { label: "Overview", href: "/dashboard", icon: LayoutDashboard },
 
   {
-    label: "Inspection Bookings",
-    href: "/dashboard/inspection-bookings",
-    icon: CalendarDays,
-  },
+    label: "Inspection Bookings", href: "/dashboard/inspection-bookings", icon: CalendarDays,},
 
   {
-    label: "Painter Bookings",
-    href: "/dashboard/painter-bookings",
-    icon: Brush,
-  },
+    label: "Painter Bookings", href: "/dashboard/painter-bookings", icon: Brush,},
 
   { label: "Tools", href: "/dashboard/tools", icon: PenTool },
   { label: "QR Code Generator", href: "/dashboard/qr-code", icon: QrCode },
@@ -50,10 +44,7 @@ const navItems = [
   { label: "Customers", href: "/dashboard/customers", icon: Users },
 
   {
-    label: "Referral & Wallet",
-    href: "/dashboard/referrals",
-    icon: Wallet,
-  },
+    label: "Referral & Wallet", href: "/dashboard/referrals", icon: Wallet,},
 
   { label: "Portfolio", href: "/dashboard/portfolio", icon: ImageIcon },
   { label: "Blog", href: "/dashboard/blog", icon: FileText },
@@ -62,6 +53,7 @@ const navItems = [
   { label: "Contact", href: "/dashboard/contact", icon: MessageSquare },
   { label: "Settings", href: "/dashboard/settings", icon: Settings },
   { label: "Profile", href: "/dashboard/profile", icon: Users },
+  { label: "Distributors", href: "/dashboard/distributors", icon: Package,},
 
   // { label: "Leads", href: "/dashboard/leads", icon: Users },
 ];

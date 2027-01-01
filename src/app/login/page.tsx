@@ -236,21 +236,44 @@ export default function LoginPage() {
       const data = await apiLogin(form);
       saveToken(data.token);
 
-      if (data?.user?.role === "admin") {
-        router.push("/dashboard");
-      } else if (data?.user?.role === "painter") {
-        router.push("/painter-dashboard");
-      } else {
-        const redirectTo = new URLSearchParams(
-          window.location.search
-        ).get("redirect");
+      // if (data?.user?.role === "admin") {
+      //   router.push("/dashboard");
+      // } else if (data?.user?.role === "painter") {
+      //   router.push("/painter-dashboard");
+      // } else {
+      //   const redirectTo = new URLSearchParams(
+      //     window.location.search
+      //   ).get("redirect");
 
-        if (redirectTo === "/tools" || redirectTo === "/shop") {
-          router.push(redirectTo);
-        } else {
-          router.push("/user-dashboard");
-        }
-      }
+      //   if (redirectTo === "/tools" || redirectTo === "/shop") {
+      //     router.push(redirectTo);
+      //   } else {
+      //     router.push("/user-dashboard");
+      //   }
+      // }
+
+
+      if (data?.user?.role === "distributor") {
+  router.push(
+    data?.mustChangePassword || data?.user?.mustChangePassword
+      ? "/distributor-dashboard/change-password"
+      : "/distributor-dashboard"
+  );
+} else if (data?.user?.role === "admin") {
+  router.push("/dashboard");
+} else if (data?.user?.role === "painter") {
+  router.push("/painter-dashboard");
+} else {
+  const redirectTo = new URLSearchParams(
+    window.location.search
+  ).get("redirect");
+
+  if (redirectTo === "/tools" || redirectTo === "/shop") {
+    router.push(redirectTo);
+  } else {
+    router.push("/user-dashboard");
+  }
+}
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Login failed");
     } finally {

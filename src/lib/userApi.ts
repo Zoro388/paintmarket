@@ -426,3 +426,54 @@ export const apiGetMyWithdrawals = (params?: {
   limit?: number;
 }) =>
   endpointRoute.get("/wallet/withdrawals", { params }).then((r) => r.data);
+
+
+
+
+  // ==========================================
+// ADMIN DISTRIBUTOR MANAGEMENT
+// ==========================================
+
+export const adminGetDistributors = (params?: {
+  page?: number;
+  limit?: number;
+  status?: "active" | "suspended";
+}) =>
+  endpointRoute
+    .get("/admin/distributors", { params })
+    .then((r) => r.data);
+
+export const adminCreateDistributor = (body: {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phoneNumber: string;
+}) =>
+  endpointRoute
+    .post("/admin/distributors", body)
+    .then((r) => r.data);
+
+export const adminUpdateDistributor = (
+  id: string,
+  body: {
+    firstName?: string;
+    lastName?: string;
+    phoneNumber?: string;
+  }
+) =>
+  endpointRoute
+    .put(`/admin/distributors/${id}`, body)
+    .then((r) => r.data);
+
+export const adminUpdateDistributorStatus = (
+  id: string,
+  active: boolean
+) =>
+  endpointRoute
+    .patch(`/admin/distributors/${id}/status`, { active })
+    .then((r) => r.data);
+
+export const adminResetDistributorPassword = (id: string) =>
+  endpointRoute
+    .post(`/admin/distributors/${id}/reset-password`)
+    .then((r) => r.data);
