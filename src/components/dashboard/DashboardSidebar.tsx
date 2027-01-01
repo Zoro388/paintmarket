@@ -129,7 +129,7 @@ export default function DashboardSidebar({
       </nav>
 
       {/* Logout */}
-      <div className="border-t border-brand-border/50 px-3 pb-5 pt-4">
+      <div className="shrink-0 border-t border-brand-border/50 bg-brand-black px-3 pb-5 pt-4">
         <button
           onClick={handleLogout}
           className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-brand-mid transition-colors hover:bg-red-950/30 hover:text-red-400"
