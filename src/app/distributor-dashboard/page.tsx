@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -22,7 +22,11 @@ import {
   CircleCheck,
 } from "lucide-react";
 
-import { apiGetProfile } from "@/lib/userApi";
+import {
+  apiGetProfile,
+  distributorGetMyOrders,
+  type DistributorOrder,
+} from "@/lib/userApi";
 import { clearToken } from "@/lib/endpointRoute";
 
 interface DistributorProfile {
@@ -47,11 +51,13 @@ const menuItems = [
   {
     label: "My Orders",
     icon: ClipboardList,
+    href: "/distributor-dashboard/orders",
     active: false,
   },
   {
     label: "Order Tracking",
     icon: Truck,
+    href: "/distributor-dashboard/orders",
     active: false,
   },
   {
@@ -92,6 +98,8 @@ export default function DistributorDashboardPage() {
   const [profile, setProfile] = useState<DistributorProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [orders, setOrders] = useState<DistributorOrder[]>([]);
+  const [ordersLoading, setOrdersLoading] = useState(true);
 
   useEffect(() => {
     let mounted = true;
@@ -140,6 +148,34 @@ export default function DistributorDashboardPage() {
     };
 
     loadProfile();
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let mounted = true;
+
+    const loadOrders = async () => {
+      try {
+        const response = await distributorGetMyOrders();
+        if (mounted) setOrders(response?.orders || []);
+      } catch (error: unknown) {
+        const apiError = error as {
+          response?: { status?: number };
+        };
+
+        if (apiError?.response?.status === 401) {
+          clearToken();
+          window.location.href = "/login";
+        }
+      } finally {
+        if (mounted) setOrdersLoading(false);
+      }
+    };
+
+    loadOrders();
 
     return () => {
       mounted = false;
@@ -196,25 +232,23 @@ export default function DistributorDashboardPage() {
               const Icon = item.icon;
 
               return (
-                <div
+                <Link
                   key={item.label}
-                  className={`flex items-center justify-between rounded-xl px-3.5 py-3 text-sm ${
+                  href={item.href || "/distributor-dashboard"}
+                  className={`flex items-center justify-between rounded-xl px-3.5 py-3 text-sm transition ${
                     item.active
                       ? "border border-[#E8B84D]/20 bg-[#E8B84D]/10 font-semibold text-[#F4CC75]"
-                      : "text-slate-500"
+                      : "text-slate-400 hover:bg-white/[0.04] hover:text-[#F4CC75]"
                   }`}
                 >
                   <span className="flex items-center gap-3">
                     <Icon size={18} />
                     {item.label}
                   </span>
-
                   {!item.active && (
-                    <span className="text-[9px] font-semibold uppercase tracking-wider text-slate-600">
-                      Soon
-                    </span>
+                    <ArrowUpRight size={14} className="text-slate-600" />
                   )}
-                </div>
+                </Link>
               );
             })}
           </nav>
@@ -294,12 +328,14 @@ export default function DistributorDashboardPage() {
                 const Icon = item.icon;
 
                 return (
-                  <div
+                  <Link
                     key={item.label}
-                    className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm ${
+                    href={item.href || "/distributor-dashboard"}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm transition ${
                       item.active
                         ? "bg-[#E8B84D]/10 font-semibold text-[#F4CC75]"
-                        : "text-slate-500"
+                        : "text-slate-400 hover:bg-white/[0.04] hover:text-[#F4CC75]"
                     }`}
                   >
                     <span className="flex items-center gap-3">
@@ -307,11 +343,9 @@ export default function DistributorDashboardPage() {
                       {item.label}
                     </span>
                     {!item.active && (
-                      <span className="text-[9px] text-slate-600">
-                        Soon
-                      </span>
+                      <ArrowUpRight size={14} className="text-slate-600" />
                     )}
-                  </div>
+                  </Link>
                 );
               })}
             </nav>
@@ -514,7 +548,25 @@ export default function DistributorDashboardPage() {
                       {card.title}
                     </p>
                     <p className="mt-2 text-xl font-extrabold text-white">
-                      {card.value}
+                      {ordersLoading
+                        ? "..."
+                        : card.title === "Total Orders"
+                          ? orders.length
+                          : card.title === "Order Spending"
+                            ? new Intl.NumberFormat("en-NG", {
+                                style: "currency",
+                                currency: "NGN",
+                                maximumFractionDigits: 0,
+                              }).format(
+                                orders
+                                  .filter((order) => order.paymentStatus === "paid")
+                                  .reduce((total, order) => total + Number(order.totalAmount || 0), 0)
+                              )
+                            : card.title === "Pending Deliveries"
+                              ? orders.filter((order) =>
+                                  ["processing", "confirmed", "ready", "shipped"].includes(order.orderStatus)
+                                ).length
+                              : orders.length}
                     </p>
                     <p className="mt-2 text-[11px] leading-5 text-slate-500">
                       {card.description}
@@ -610,21 +662,76 @@ export default function DistributorDashboardPage() {
               </span>
             </div>
 
-            <div className="flex flex-col items-center px-5 py-12 text-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[#E8B84D]/15 bg-[#E8B84D]/[0.06] text-[#E8B84D]">
-                <ClipboardList size={27} />
+            {ordersLoading ? (
+              <div className="px-5 py-12 text-center text-sm text-slate-400">
+                Loading your recent orders...
               </div>
-
-              <h3 className="mt-5 text-sm font-bold text-white">
-                Your order activity will appear here
-              </h3>
-
-              <p className="mt-2 max-w-md text-xs leading-6 text-slate-500">
-                Once the distributor shop and ordering system are connected,
-                you will be able to view your purchases, payment information
-                and delivery updates in this section.
-              </p>
-            </div>
+            ) : orders.length === 0 ? (
+              <div className="flex flex-col items-center px-5 py-12 text-center">
+                <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[#E8B84D]/15 bg-[#E8B84D]/[0.06] text-[#E8B84D]">
+                  <ClipboardList size={27} />
+                </div>
+                <h3 className="mt-5 text-sm font-bold text-white">
+                  No orders yet
+                </h3>
+                <p className="mt-2 max-w-md text-xs leading-6 text-slate-500">
+                  Your wholesale purchases will appear here.
+                </p>
+                <Link
+                  href="/distributor-dashboard/shop"
+                  className="mt-5 rounded-xl bg-[#E8B84D] px-5 py-3 text-xs font-black text-[#101827]"
+                >
+                  Visit wholesale shop
+                </Link>
+              </div>
+            ) : (
+              <div className="divide-y divide-white/[0.06]">
+                {orders.slice(0, 5).map((order) => (
+                  <div
+                    key={order._id}
+                    className="flex flex-wrap items-center justify-between gap-4 px-5 py-5 transition hover:bg-white/[0.02] sm:px-7"
+                  >
+                    <div className="min-w-0">
+                      <p className="break-all text-xs font-bold text-white">
+                        {order.paymentReference}
+                      </p>
+                      <p className="mt-2 text-[11px] text-slate-500">
+                        {new Date(order.createdAt).toLocaleDateString("en-NG", {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                        })}
+                        {" · "}
+                        {order.orderedProducts?.length || 0} product(s)
+                      </p>
+                      <p className="mt-1 text-[10px] capitalize text-slate-400">
+                        Payment: {order.paymentStatus}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <div className="text-right">
+                        <p className="text-sm font-black text-[#E8B84D]">
+                          {new Intl.NumberFormat("en-NG", {
+                            style: "currency",
+                            currency: "NGN",
+                            maximumFractionDigits: 0,
+                          }).format(order.totalAmount || 0)}
+                        </p>
+                        <p className="mt-1 text-[10px] capitalize text-slate-400">
+                          {order.orderStatus}
+                        </p>
+                      </div>
+                      <Link
+                        href={`/distributor-dashboard/orders/${order._id}`}
+                        className="rounded-lg border border-[#E8B84D]/25 px-3 py-2 text-[10px] font-bold text-[#F4CC75] hover:bg-[#E8B84D]/10"
+                      >
+                        View
+                      </Link>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </section>
 
           {/* Profile summary */}

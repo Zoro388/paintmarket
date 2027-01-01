@@ -588,3 +588,46 @@ export const distributorGetMyOrders = () =>
 
 export const distributorGetMyOrder = (orderId: string) =>
   endpointRoute.get(`/distributor/orders/${orderId}`).then((r) => r.data);
+// ==========================================
+// DISTRIBUTOR ORDERS
+// ==========================================
+
+export interface DistributorOrderItem {
+  product?: string;
+  productName: string;
+  productCategory?: string;
+  productImage?: string;
+  quantity: number;
+  unitPrice: number;
+  subtotal: number;
+}
+
+export interface DistributorOrder {
+  _id: string;
+  paymentReference: string;
+  orderedProducts: DistributorOrderItem[];
+  subtotal: number;
+  totalAmount: number;
+  paymentStatus: "pending" | "paid" | "failed";
+  orderStatus:
+    | "pending"
+    | "processing"
+    | "confirmed"
+    | "ready"
+    | "shipped"
+    | "delivered"
+    | "cancelled";
+  paidAt?: string | null;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface DistributorOrdersResponse {
+  success: boolean;
+  orders: DistributorOrder[];
+}
+
+export interface DistributorOrderResponse {
+  success: boolean;
+  order: DistributorOrder;
+}
