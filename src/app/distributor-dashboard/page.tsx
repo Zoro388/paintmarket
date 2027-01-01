@@ -40,6 +40,7 @@ const menuItems = [
   {
     label: "Overview",
     icon: LayoutDashboard,
+    href: "/distributor-dashboard",
     active: true,
   },
 
@@ -547,10 +548,13 @@ export default function DistributorDashboardPage() {
                   Browse products reserved for distributors with dedicated
                   wholesale pricing and order quantities.
                 </p>
-                <div className="mt-5 inline-flex items-center gap-2 rounded-lg border border-[#E8B84D]/20 bg-[#E8B84D]/10 px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-[#F4CC75]">
-                  <Clock3 size={13} />
-                  Being prepared
-                </div>
+                <Link
+                  href="/distributor-dashboard/shop"
+                  className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#E8B84D] px-4 py-2.5 text-[10px] font-extrabold uppercase tracking-wider text-[#101827] transition hover:bg-[#F4CC75]"
+                >
+                  <Store size={14} />
+                  Open Wholesale Shop
+                </Link>
               </div>
 
               <div className="rounded-2xl border border-white/[0.07] bg-[#101827] p-6">
